@@ -166,7 +166,7 @@
         return;
       }
 
-      // 3. Akumulasi total poin undian, poin hadiah, dan belanja
+      // 3. Akumulasi total poin undian, poin hadiah, dan belanja sesuai nama kolom asli
       let totalUndian = 0;
       let totalHadiah = 0;
       let totalBelanja = 0;
@@ -178,9 +178,9 @@
         tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-slate-400 text-xs">Belum ada riwayat transaksi.</td></tr>`;
       } else {
         transaksiList.forEach((trx) => {
-          const pUndian = Number(trx.poin_undian || 0);
+          const pUndian = Number(trx.undian_poin || 0);
           const pHadiah = Number(trx.poin_hadiah || 0);
-          const belanja = Number(trx.nominal_belanja || 0);
+          const belanja = Number(trx.jumlah_harga || 0);
 
           totalUndian += pUndian;
           totalHadiah += pHadiah;
@@ -189,7 +189,7 @@
           const tr = document.createElement('tr');
           tr.innerHTML = `
             <td class="py-2.5 pr-3 text-xs text-slate-600">${trx.pembuatan || '-'}</td>
-            <td class="py-2.5 pr-3 font-mono text-xs">${trx.no_jurnal || '-'}</td>
+            <td class="py-2.5 pr-3 font-mono text-xs">${trx.nomor_jurnal || '-'}</td>
             <td class="py-2.5 pr-3 text-right font-medium">${formatRupiah(belanja)}</td>
             <td class="py-2.5 text-center">
               <span class="inline-block bg-amber-100 text-amber-800 text-xs font-bold px-2 py-0.5 rounded">+${pUndian}</span>
