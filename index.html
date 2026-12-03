@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cek Poin Member — Program Asgar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+
+  <!-- Header -->
+  <header class="bg-red-700 text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-4 flex justify-between items-center">
+      <div>
+        <h1 class="text-lg font-bold tracking-wide">CEK POIN PROGRAM ASGAR</h1>
+        <p class="text-xs text-red-100">Akumulasi Poin Undian & Poin Hadiah Real-Time</p>
+      </div>
+      <a href="admin.html" class="text-xs bg-red-800 hover:bg-red-900 px-3 py-2 rounded-lg font-medium transition">
+        Login Petugas
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-3xl mx-auto px-4 py-8">
+    <!-- Box Pencarian -->
+    <div class="bg-white rounded-2xl shadow-sm p-6 border border-slate-200">
+      <h2 class="text-base font-semibold mb-1">Cek Perolehan Poin Anda</h2>
+      <p class="text-sm text-slate-500 mb-4">Masukkan Nomor Kartu Member, Nama Lengkap, atau Nomor HP.</p>
+
+      <form id="formCekPoin" class="flex flex-col sm:flex-row gap-3">
+        <input
+          type="text"
+          id="keyword"
+          required
+          placeholder="Contoh: 880055960531 atau Nama Member..."
+          class="flex-1 px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-red-600 text-sm"
+        />
+        <button
+          type="submit"
+          id="btnCari"
+          class="bg-red-700 hover:bg-red-800 text-white font-semibold px-6 py-3 rounded-xl text-sm transition cursor-pointer"
+        >
+          Cek Poin
+        </button>
+      </form>
+    </div>
+
+    <!-- Loading / Pesan Error -->
+    <div id="statusBox" class="hidden mt-6 text-center text-sm font-medium p-4 rounded-xl"></div>
+
+    <!-- Hasil Poin Member -->
+    <div id="hasilBox" class="hidden mt-6 space-y-4">
+      <!-- Profil Member -->
+      <div class="bg-white rounded-2xl shadow-sm p-6 border border-slate-200">
+        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Nama Member</span>
+            <h3 id="resNama" class="text-xl font-bold text-slate-900">-</h3>
+          </div>
+          <div class="sm:text-right">
+            <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">No. Kartu Member</span>
+            <p id="resCard" class="text-base font-mono font-bold text-red-700">-</p>
+          </div>
+        </div>
+
+        <!-- Kartu Akumulasi Poin -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+            <p class="text-xs font-semibold text-amber-800 uppercase">Total Poin Undian</p>
+            <p id="resPoinUndian" class="text-3xl font-extrabold text-amber-600 mt-1">0</p>
+            <p class="text-xs text-amber-700 mt-1">Kelipatan belanja Rp 350.000</p>
+          </div>
+
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+            <p class="text-xs font-semibold text-emerald-800 uppercase">Total Poin Hadiah</p>
+            <p id="resPoinHadiah" class="text-3xl font-extrabold text-emerald-600 mt-1">0</p>
+            <p class="text-xs text-emerald-700 mt-1">Dapat ditukarkan dengan hadiah</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Riwayat Transaksi -->
+      <div class="bg-white rounded-2xl shadow-sm p-6 border border-slate-200">
+        <div class="flex justify-between items-center mb-3">
+          <h4 class="font-semibold text-sm text-slate-800">Riwayat Struk Transaksi</h4>
+          <span id="resTotalBelanja" class="text-xs font-semibold text-slate-500">Total Belanja: Rp 0</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs text-slate-500 uppercase">
+                <th class="py-2 pr-3">Tanggal</th>
+                <th class="py-2 pr-3">No. Jurnal</th>
+                <th class="py-2 pr-3 text-right">Belanja</th>
+                <th class="py-2 text-center">Poin (+Undian / +Hadiah)</th>
+              </tr>
+            </thead>
+            <tbody id="tabelRiwayat" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'https://yptlrlszaxpvymuvrvcf.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_QIuHeQ6B-mDCE5fONAldQQ_7GPQ3y75';
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const formCekPoin = document.getElementById('formCekPoin');
+    const statusBox = document.getElementById('statusBox');
+    const hasilBox = document.getElementById('hasilBox');
+
+    function formatRupiah(angka) {
+      return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+    }
+
+    function tampilkanStatus(pesan, tipe = 'info') {
+      statusBox.classList.remove('hidden', 'bg-red-100', 'text-red-700', 'bg-slate-200', 'text-slate-700');
+      if (tipe === 'error') {
+        statusBox.classList.add('bg-red-100', 'text-red-700');
+      } else {
+        statusBox.classList.add('bg-slate-200', 'text-slate-700');
+      }
+      statusBox.textContent = pesan;
+    }
+
+    formCekPoin.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const keyword = document.getElementById('keyword').value.trim();
+      if (!keyword) return;
+
+      hasilBox.classList.add('hidden');
+      tampilkanStatus('Mencari data member & menghitung poin...', 'info');
+
+      // 1. Cari member di tabel konsumen
+      const { data: members, error: errMember } = await db
+        .from('konsumen')
+        .select('*')
+        .or(`member_card.ilike.%${keyword}%,nama_lengkap.ilike.%${keyword}%,telepon.ilike.%${keyword}%`)
+        .limit(1);
+
+      if (errMember) {
+        tampilkanStatus('Gagal terhubung ke database: ' + errMember.message, 'error');
+        return;
+      }
+
+      if (!members || members.length === 0) {
+        tampilkanStatus('Data member tidak ditemukan. Periksa kembali Nomor Kartu, Nama, atau No. HP.', 'error');
+        return;
+      }
+
+      const member = members[0];
+
+      // 2. Ambil semua transaksi member tersebut yang berstatus Approved
+      const { data: transaksiList, error: errTrx } = await db
+        .from('transaksi')
+        .select('*')
+        .eq('member_card', member.member_card)
+        .eq('status', 'Approved');
+
+      if (errTrx) {
+        tampilkanStatus('Gagal memuat transaksi: ' + errTrx.message, 'error');
+        return;
+      }
+
+      // 3. Akumulasi total poin undian, poin hadiah, dan belanja
+      let totalUndian = 0;
+      let totalHadiah = 0;
+      let totalBelanja = 0;
+
+      const tbody = document.getElementById('tabelRiwayat');
+      tbody.innerHTML = '';
+
+      if (!transaksiList || transaksiList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-slate-400 text-xs">Belum ada riwayat transaksi.</td></tr>`;
+      } else {
+        transaksiList.forEach((trx) => {
+          const pUndian = Number(trx.poin_undian || 0);
+          const pHadiah = Number(trx.poin_hadiah || 0);
+          const belanja = Number(trx.nominal_belanja || 0);
+
+          totalUndian += pUndian;
+          totalHadiah += pHadiah;
+          totalBelanja += belanja;
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="py-2.5 pr-3 text-xs text-slate-600">${trx.pembuatan || '-'}</td>
+            <td class="py-2.5 pr-3 font-mono text-xs">${trx.no_jurnal || '-'}</td>
+            <td class="py-2.5 pr-3 text-right font-medium">${formatRupiah(belanja)}</td>
+            <td class="py-2.5 text-center">
+              <span class="inline-block bg-amber-100 text-amber-800 text-xs font-bold px-2 py-0.5 rounded">+${pUndian}</span>
+              <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-2 py-0.5 rounded ml-1">+${pHadiah}</span>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Tampilkan hasil ke layar
+      document.getElementById('resNama').textContent = member.nama_lengkap;
+      document.getElementById('resCard').textContent = member.member_card;
+      document.getElementById('resPoinUndian').textContent = totalUndian.toLocaleString('id-ID');
+      document.getElementById('resPoinHadiah').textContent = totalHadiah.toLocaleString('id-ID');
+      document.getElementById('resTotalBelanja').textContent = 'Total Belanja: ' + formatRupiah(totalBelanja);
+
+      statusBox.classList.add('hidden');
+      hasilBox.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>
