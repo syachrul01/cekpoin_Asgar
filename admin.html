@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel Admin ASGAR — Konsumen, Cek Poin & Transaksi</title>
+  <title>Panel Admin ASGAR — Redemp Hadiah, Cek Poin & Transaksi</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -16,14 +16,14 @@
 
   <!-- Navbar -->
   <nav class="bg-gradient-to-r from-[#7F1D1D] via-[#991B1B] to-[#7F1D1D] text-white border-b border-amber-400/30 shadow-lg">
-    <div class="max-w-4xl mx-auto px-4 py-3.5 flex justify-between items-center">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex justify-between items-center">
       <div class="flex items-center gap-3">
         <div class="bg-white/95 p-1.5 rounded-xl shadow-sm">
           <img src="assets/asgar-logo.webp" alt="Logo ASGAR" class="h-9 w-auto object-contain" />
         </div>
         <div>
           <span class="text-[11px] uppercase tracking-widest text-amber-300 font-bold block">Panel Operasional CSO</span>
-          <h1 class="text-sm sm:text-base font-extrabold">Cek Poin, Member & Transaksi ASGAR</h1>
+          <h1 class="text-sm sm:text-base font-extrabold">Redemp Hadiah, Cek Poin & Transaksi</h1>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -37,7 +37,7 @@
     </div>
   </nav>
 
-  <main class="max-w-4xl mx-auto px-4 py-8">
+  <main class="max-w-5xl mx-auto px-4 py-8">
     <!-- SECTION 1: LOGIN PETUGAS -->
     <div id="loginSection" class="max-w-md mx-auto bg-white rounded-3xl shadow-[0_8px_30px_rgb(127,29,29,0.06)] p-7 border border-amber-900/10">
       <div class="text-center mb-6">
@@ -69,14 +69,17 @@
           <button onclick="switchTab('manual')" id="tabBtnManual" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#991B1B] text-white cursor-pointer transition">
             1. Cek Poin & Input Struk
           </button>
+          <button onclick="switchTab('redemp')" id="tabBtnRedemp" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-100 text-amber-950 hover:bg-amber-200 cursor-pointer transition">
+            🎁 2. Redemp Hadiah
+          </button>
           <button onclick="switchTab('tambahKonsumen')" id="tabBtnTambahKonsumen" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 cursor-pointer transition">
-            2. Tambah Konsumen Baru
+            3. Member Baru
           </button>
           <button onclick="switchTab('excelTrx')" id="tabBtnExcelTrx" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 cursor-pointer transition">
-            3. Upload Excel Transaksi
+            4. Excel Transaksi
           </button>
           <button onclick="switchTab('excelKonsumen')" id="tabBtnExcelKonsumen" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 cursor-pointer transition">
-            4. Upload Excel Konsumen
+            5. Excel Konsumen
           </button>
         </div>
         <span id="badgePetugas" class="text-xs bg-amber-50 border border-amber-200 text-amber-900 px-3 py-1.5 rounded-xl font-bold w-fit">
@@ -93,30 +96,37 @@
               + Member belum terdaftar? Daftar baru di sini
             </button>
           </div>
-          <p class="text-xs text-stone-500 mb-4">Cari berdasarkan Nomor Kartu Member, Nama Lengkap, atau Nomor HP untuk melihat akumulasi poin saat ini.</p>
+          <p class="text-xs text-stone-500 mb-4">Ketik Nomor Kartu, Nama, atau Nomor HP (saran nama otomatis muncul di bawah kotak pencarian).</p>
 
-          <form id="formCariMember" class="flex flex-col sm:flex-row gap-2.5">
-            <input
-              type="text"
-              id="cariMemberInput"
-              required
-              placeholder="Ketik No. Kartu Member / Nama / No. HP..."
-              class="flex-1 px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
-            />
-            <button type="submit" id="btnCariMember" class="bg-stone-900 hover:bg-stone-800 text-white font-bold px-6 py-3 rounded-2xl text-sm cursor-pointer transition">
-              Cek & Pilih Member
-            </button>
-          </form>
+          <!-- Search Box + Live Autocomplete Dropdown -->
+          <div class="relative">
+            <form id="formCariMember" class="flex flex-col sm:flex-row gap-2.5">
+              <input
+                type="text"
+                id="cariMemberInput"
+                autocomplete="off"
+                required
+                placeholder="Ketik minimal 2 huruf: No. Kartu / Nama / No. HP..."
+                class="flex-1 px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+              />
+              <button type="submit" id="btnCariMember" class="bg-stone-900 hover:bg-stone-800 text-white font-bold px-6 py-3 rounded-2xl text-sm cursor-pointer transition">
+                Cari Member
+              </button>
+            </form>
+            <div id="dropdownSaranManual" class="hidden absolute z-20 left-0 right-0 mt-1.5 bg-white border border-stone-200 rounded-2xl shadow-xl overflow-hidden divide-y divide-stone-100"></div>
+          </div>
 
           <!-- Info Profil + Akumulasi Poin Member Terpilih -->
           <div id="infoMemberBox" class="hidden mt-5 pt-5 border-t border-stone-100 space-y-4">
-            <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-300/80 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+            <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-300/80 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
               <div>
                 <p class="text-[11px] uppercase tracking-wider text-amber-800 font-bold">Konsumen Terpilih</p>
                 <p id="selNama" class="text-lg font-extrabold text-stone-900">-</p>
                 <p id="selCard" class="text-xs font-mono font-bold text-[#991B1B]">-</p>
               </div>
-              <span class="text-xs bg-[#991B1B] text-white px-3.5 py-1.5 rounded-full font-bold w-fit">Siap Input Struk</span>
+              <button onclick="bukaRedempUntukMemberTerpilih()" class="bg-amber-500 hover:bg-amber-600 text-stone-950 px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer transition w-fit shadow-sm">
+                🎁 Tukar Hadiah Member Ini &rarr;
+              </button>
             </div>
 
             <!-- Kartu Akumulasi Poin Saat Ini -->
@@ -126,8 +136,9 @@
                 <p id="adminPoinUndian" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
               </div>
               <div class="rounded-2xl p-4 bg-gradient-to-br from-red-50 to-rose-100/50 border border-red-200/80">
-                <p class="text-[11px] font-extrabold text-[#7F1D1D] uppercase">Total Poin Hadiah</p>
+                <p class="text-[11px] font-extrabold text-[#7F1D1D] uppercase">Sisa Poin Hadiah</p>
                 <p id="adminPoinHadiah" class="text-2xl font-extrabold text-[#991B1B] mt-1">0</p>
+                <p id="adminSubPoinHadiah" class="text-[10px] text-red-800/80 mt-0.5">Didapat: 0 • Ditukar: 0</p>
               </div>
               <div class="rounded-2xl p-4 bg-stone-50 border border-stone-200/80">
                 <p class="text-[11px] font-extrabold text-stone-500 uppercase">Total Belanja Tercatat</p>
@@ -208,7 +219,130 @@
         </div>
       </div>
 
-      <!-- TAB 2: TAMBAH KONSUMEN BARU (MANUAL) -->
+      <!-- TAB 2: REDEMP HADIAH (PENUKARAN POIN HADIAH) -->
+      <div id="tabRedemp" class="hidden space-y-6">
+        <!-- Step 1: Pilih Member Penukar -->
+        <div class="bg-white rounded-3xl shadow-sm p-6 sm:p-7 border border-stone-200/80">
+          <h2 class="text-base font-extrabold text-stone-900 mb-1">1. Cari & Verifikasi Poin Member</h2>
+          <p class="text-xs text-stone-500 mb-4">Ketik Nomor Kartu, Nama, atau No. HP untuk memastikan saldo Poin Hadiah mencukupi.</p>
+
+          <div class="relative">
+            <form id="formCariMemberRedemp" class="flex flex-col sm:flex-row gap-2.5">
+              <input
+                type="text"
+                id="cariMemberRedempInput"
+                autocomplete="off"
+                required
+                placeholder="Ketik No. Kartu Member / Nama / No. HP..."
+                class="flex-1 px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+              />
+              <button type="submit" class="bg-stone-900 hover:bg-stone-800 text-white font-bold px-6 py-3 rounded-2xl text-sm cursor-pointer transition">
+                Cek Saldo Poin
+              </button>
+            </form>
+            <div id="dropdownSaranRedemp" class="hidden absolute z-20 left-0 right-0 mt-1.5 bg-white border border-stone-200 rounded-2xl shadow-xl overflow-hidden divide-y divide-stone-100"></div>
+          </div>
+
+          <!-- Ringkasan Saldo Poin Hadiah Member -->
+          <div id="redempMemberCard" class="hidden mt-5 pt-5 border-t border-stone-100 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+            <div>
+              <span class="text-[11px] uppercase tracking-wider text-stone-400 font-bold">Member Penukar</span>
+              <h3 id="redempNama" class="text-xl font-extrabold text-stone-900">-</h3>
+              <p id="redempCardNo" class="text-xs font-mono font-bold text-[#991B1B]">-</p>
+            </div>
+            <div class="bg-gradient-to-r from-[#991B1B] to-[#7F1D1D] text-white px-5 py-3.5 rounded-2xl shadow-md">
+              <span class="text-[10px] uppercase tracking-widest text-amber-300 font-bold block">Sisa Poin Hadiah Tersedia</span>
+              <p class="text-3xl font-extrabold"><span id="redempSaldoPoin">0</span> <span class="text-sm font-semibold text-amber-200">Poin</span></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Pilih Hadiah Visual & Konfirmasi Redemp -->
+        <div id="redempKatalogSection" class="hidden bg-white rounded-3xl shadow-sm p-6 sm:p-7 border border-stone-200/80 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-stone-900">2. Pilih Hadiah yang Ditukarkan</h2>
+              <p class="text-xs text-stone-500">Klik salah satu kartu hadiah di bawah ini lalu tentukan jumlahnya.</p>
+            </div>
+            <button onclick="muatKatalogHadiahAdmin()" class="text-xs font-bold text-amber-800 hover:underline w-fit cursor-pointer">
+              ↻ Refresh Stok Hadiah
+            </button>
+          </div>
+
+          <!-- Grid Kartu Hadiah dengan Gambar dari assets/ -->
+          <div id="adminGridHadiah" class="grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
+
+          <!-- Panel Konfirmasi Penukaran -->
+          <div id="panelKonfirmasiRedemp" class="hidden rounded-2xl bg-amber-50/90 border-2 border-amber-400 p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+              <div class="flex items-center gap-3.5">
+                <img id="konfGiftImg" src="assets/asgar-logo.webp" alt="Hadiah" class="w-16 h-16 rounded-xl object-cover border border-amber-300 bg-white" />
+                <div>
+                  <span class="text-[10px] uppercase tracking-wider font-extrabold text-amber-800">Hadiah Dipilih</span>
+                  <h4 id="konfGiftNama" class="text-base font-extrabold text-stone-900">-</h4>
+                  <p class="text-xs text-stone-600">
+                    Butuh <b id="konfGiftPoinUnit">0</b> Poin/pcs &bull; Stok: <b id="konfGiftStok">0</b> pcs
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <label class="text-xs font-bold text-stone-700">Jumlah (Qty):</label>
+                <input
+                  type="number"
+                  id="redempQty"
+                  value="1"
+                  min="1"
+                  class="w-20 px-3 py-2 rounded-xl bg-white border border-amber-400 text-center font-extrabold text-sm focus:outline-none focus:ring-2 focus:ring-[#991B1B]"
+                />
+              </div>
+            </div>
+
+            <!-- Kalkulasi Poin & Peringatan Validasi -->
+            <div class="bg-white rounded-xl p-4 border border-amber-200 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+              <div>
+                <p class="text-xs text-stone-500">Total Poin Dipotong:</p>
+                <p class="text-lg font-extrabold text-[#991B1B]"><span id="konfTotalPoin">0</span> Poin</p>
+              </div>
+              <div class="sm:text-right">
+                <p class="text-xs text-stone-500">Estimasi Sisa Poin Setelah Tukar:</p>
+                <p id="konfSisaSetelah" class="text-lg font-extrabold text-emerald-700">0 Poin</p>
+              </div>
+            </div>
+
+            <div id="konfWarningBox" class="hidden p-3 rounded-xl bg-red-100 text-red-800 text-xs font-bold text-center"></div>
+
+            <button
+              type="button"
+              id="btnProsesRedemp"
+              onclick="prosesRedempHadiah()"
+              class="w-full bg-gradient-to-r from-[#991B1B] to-[#7F1D1D] hover:from-[#B91C1C] hover:to-[#991B1B] disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold py-3.5 rounded-2xl text-sm shadow-md transition cursor-pointer"
+            >
+              Konfirmasi & Tukar Hadiah Sekarang
+            </button>
+          </div>
+
+          <!-- Riwayat Penukaran Member Ini -->
+          <div class="pt-4 border-t border-stone-100">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-stone-500 mb-3">Riwayat Penukaran Hadiah Member Ini</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-stone-200 text-[10px] text-stone-400 uppercase">
+                    <th class="py-2 pr-2">Tanggal</th>
+                    <th class="py-2 pr-2">Nama Hadiah</th>
+                    <th class="py-2 pr-2 text-center">Poin Dipotong</th>
+                    <th class="py-2 text-right">Petugas</th>
+                  </tr>
+                </thead>
+                <tbody id="adminTabelRedempHistory" class="divide-y divide-stone-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: TAMBAH KONSUMEN BARU (MANUAL) -->
       <div id="tabTambahKonsumen" class="hidden bg-white rounded-3xl shadow-sm p-6 sm:p-8 border border-stone-200/80 space-y-5">
         <div class="border-b border-stone-100 pb-4">
           <h2 class="text-lg font-extrabold text-stone-900">Pendaftaran Konsumen Member Baru</h2>
@@ -282,7 +416,6 @@
           </button>
         </form>
 
-        <!-- Notifikasi Sukses + Pintasan Langsung Input Struk -->
         <div id="konsumenBaruSuccessBox" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
           <div>
             <p class="text-xs font-extrabold text-emerald-900" id="konsumenBaruMsg">Konsumen berhasil didaftarkan!</p>
@@ -294,7 +427,7 @@
         </div>
       </div>
 
-      <!-- TAB 3: UPLOAD EXCEL TRANSAKSI (.XLSX) -->
+      <!-- TAB 4: UPLOAD EXCEL TRANSAKSI (.XLSX) -->
       <div id="tabExcelTrx" class="hidden bg-white rounded-3xl shadow-sm p-6 sm:p-8 border border-stone-200/80 space-y-5">
         <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 border-b border-stone-100 pb-5">
           <div>
@@ -324,7 +457,7 @@
         </div>
       </div>
 
-      <!-- TAB 4: UPLOAD EXCEL KONSUMEN (.XLSX) -->
+      <!-- TAB 5: UPLOAD EXCEL KONSUMEN (.XLSX) -->
       <div id="tabExcelKonsumen" class="hidden bg-white rounded-3xl shadow-sm p-6 sm:p-8 border border-stone-200/80 space-y-5">
         <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 border-b border-stone-100 pb-5">
           <div>
@@ -364,7 +497,26 @@
     const ADMIN_ID = 'csogrt';
     const ADMIN_PASS = '654321';
 
+    // Mapping gambar hadiah di folder assets/ GitHub
+    const GIFT_IMAGES = {
+      'GIFT-101': 'assets/yoa-cuci.jpg',
+      'GIFT-102': 'assets/yocoffee.jpg',
+      'GIFT-103': 'assets/minyak.jpg',
+      'GIFT-104': 'assets/tissue.jpeg',
+      'GIFT-105': 'assets/bolit.jpg',
+      'GIFT-106': 'assets/tumbler.jpg'
+    };
+
+    function getGiftImage(idHadiah) {
+      return GIFT_IMAGES[idHadiah] || 'assets/asgar-logo.webp';
+    }
+
     let memberTerpilih = null;
+    let memberRedempTerpilih = null;
+    let saldoPoinHadiahRedemp = 0;
+    let katalogHadiahList = [];
+    let hadiahDipilih = null;
+
     let memberBaruTerdaftar = null;
     let parsedKonsumenRows = [];
     let parsedTrxRows = [];
@@ -385,6 +537,7 @@
         document.getElementById('badgePetugas').textContent = 'Admin: ' + petugas;
         document.getElementById('newResiter').value = petugas;
         btnCekPoin.textContent = 'Keluar & Cek Poin';
+        muatKatalogHadiahAdmin();
       } else {
         btnCekPoin.textContent = 'Halaman Cek Poin';
       }
@@ -423,9 +576,10 @@
 
     // --- TABS ---
     function switchTab(tab) {
-      const tabs = ['Manual', 'TambahKonsumen', 'ExcelTrx', 'ExcelKonsumen'];
+      const tabs = ['Manual', 'Redemp', 'TambahKonsumen', 'ExcelTrx', 'ExcelKonsumen'];
       const mapKey = {
         manual: 'Manual',
+        redemp: 'Redemp',
         tambahKonsumen: 'TambahKonsumen',
         excelTrx: 'ExcelTrx',
         excelKonsumen: 'ExcelKonsumen'
@@ -440,98 +594,90 @@
           btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-[#991B1B] text-white cursor-pointer transition';
         } else {
           panel.classList.add('hidden');
-          btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 cursor-pointer transition';
+          btn.className = t === 'Redemp'
+            ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-100 text-amber-950 hover:bg-amber-200 cursor-pointer transition'
+            : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 cursor-pointer transition';
         }
       });
     }
 
-    // --- TAB 2: SIMPAN KONSUMEN BARU ---
-    document.getElementById('formTambahKonsumen').addEventListener('submit', async (e) => {
-      e.preventDefault();
+    // --- AUTOCOMPLETE PENCARIAN MEMBER (BIAR ENAK & TIDAK SALAH PILIH) ---
+    function pasangAutocompleteMember(inputId, dropdownId, onSelectCallback) {
+      const inputEl = document.getElementById(inputId);
+      const dropEl = document.getElementById(dropdownId);
+      let timer = null;
 
-      const btn = document.getElementById('btnSimpanKonsumen');
-      btn.disabled = true;
-      btn.textContent = 'Menyimpan Data Konsumen...';
-
-      const memberCard = document.getElementById('newMemberCard').value.trim();
-      const namaLengkap = document.getElementById('newNamaLengkap').value.trim().toUpperCase();
-      const telepon = document.getElementById('newTelepon').value.trim();
-      const alamat = document.getElementById('newAlamat').value.trim().toUpperCase();
-      const resiter = sessionStorage.getItem('asgar_petugas') || ADMIN_ID;
-      const pembuatan = new Date().toLocaleDateString('id-ID');
-
-      const dataBaru = {
-        member_card: memberCard,
-        nama_lengkap: namaLengkap,
-        telepon: telepon,
-        alamat: alamat,
-        resiter: resiter,
-        pembuatan: pembuatan
-      };
-
-      const { error } = await db
-        .from('konsumen')
-        .insert([dataBaru]);
-
-      btn.disabled = false;
-      btn.textContent = 'Simpan Data Konsumen Baru';
-
-      if (error) {
-        if (error.code === '23505') {
-          alert(`DITOLAK: Nomor Kartu Member "${memberCard}" sudah terdaftar sebelumnya di database!`);
-        } else {
-          alert('Gagal mendaftarkan konsumen: ' + error.message);
+      inputEl.addEventListener('input', () => {
+        clearTimeout(timer);
+        const q = inputEl.value.trim();
+        if (q.length < 2) {
+          dropEl.classList.add('hidden');
+          return;
         }
-        return;
-      }
 
-      memberBaruTerdaftar = dataBaru;
-      document.getElementById('konsumenBaruMsg').textContent = `Sukses! ${namaLengkap} (${memberCard}) berhasil didaftarkan.`;
-      document.getElementById('konsumenBaruSuccessBox').classList.remove('hidden');
+        timer = setTimeout(async () => {
+          const { data } = await db
+            .from('konsumen')
+            .select('*')
+            .or(`member_card.ilike.%${q}%,nama_lengkap.ilike.%${q}%,telepon.ilike.%${q}%`)
+            .limit(6);
 
-      // Reset form input konsumen baru
-      document.getElementById('newMemberCard').value = '';
-      document.getElementById('newNamaLengkap').value = '';
-      document.getElementById('newTelepon').value = '';
-      document.getElementById('newAlamat').value = '';
-    });
+          if (!data || data.length === 0) {
+            dropEl.classList.add('hidden');
+            return;
+          }
 
-    async function lanjutInputStrukMemberBaru() {
-      if (!memberBaruTerdaftar) return;
-      memberTerpilih = memberBaruTerdaftar;
+          dropEl.innerHTML = '';
+          data.forEach((m) => {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'w-full text-left px-4 py-2.5 hover:bg-amber-50 flex justify-between items-center text-xs cursor-pointer transition';
+            item.innerHTML = `
+              <div>
+                <p class="font-extrabold text-stone-900">${m.nama_lengkap}</p>
+                <p class="text-[11px] text-stone-500">HP: ${m.telepon || '-'}</p>
+              </div>
+              <span class="font-mono font-bold text-[#991B1B] bg-red-50 px-2.5 py-1 rounded-lg">${m.member_card}</span>
+            `;
+            item.onclick = () => {
+              inputEl.value = m.member_card;
+              dropEl.classList.add('hidden');
+              onSelectCallback(m);
+            };
+            dropEl.appendChild(item);
+          });
+          dropEl.classList.remove('hidden');
+        }, 250);
+      });
 
-      document.getElementById('cariMemberInput').value = memberTerpilih.member_card;
-      document.getElementById('selNama').textContent = memberTerpilih.nama_lengkap;
-      document.getElementById('selCard').textContent = 'No. Kartu: ' + memberTerpilih.member_card;
-
-      await muatPoinMemberAdmin(memberTerpilih.member_card);
-
-      document.getElementById('infoMemberBox').classList.remove('hidden');
-      document.getElementById('formStrukCard').classList.remove('hidden');
-      switchTab('manual');
+      document.addEventListener('click', (e) => {
+        if (!inputEl.contains(e.target) && !dropEl.contains(e.target)) {
+          dropEl.classList.add('hidden');
+        }
+      });
     }
 
-    // --- FUNGSI CEK POIN & RIWAYAT MEMBER DI ADMIN ---
-    async function muatPoinMemberAdmin(memberCard) {
-      const { data: transaksiList, error } = await db
-        .from('transaksi')
-        .select('*')
-        .eq('member_card', memberCard)
-        .eq('status', 'Approved');
+    pasangAutocompleteMember('cariMemberInput', 'dropdownSaranManual', (member) => pilihMemberManual(member));
+    pasangAutocompleteMember('cariMemberRedempInput', 'dropdownSaranRedemp', (member) => pilihMemberRedemp(member));
 
-      if (error) {
-        alert('Gagal memuat poin member: ' + error.message);
-        return;
-      }
+    // --- FUNGSI HITUNG POIN BERSIH MEMBER ---
+    async function muatPoinMemberAdmin(memberCard) {
+      const [trxRes, redempRes] = await Promise.all([
+        db.from('transaksi').select('*').eq('member_card', memberCard).eq('status', 'Approved'),
+        db.from('redemp').select('*').eq('member_card', memberCard)
+      ]);
+
+      const transaksiList = trxRes.data || [];
+      const redempList = redempRes.data || [];
 
       let totalUndian = 0;
-      let totalHadiah = 0;
+      let totalHadiahDidapat = 0;
       let totalBelanja = 0;
 
       const tbody = document.getElementById('adminTabelRiwayat');
       tbody.innerHTML = '';
 
-      if (!transaksiList || transaksiList.length === 0) {
+      if (transaksiList.length === 0) {
         tbody.innerHTML = `<tr><td colspan="4" class="py-3 text-center text-stone-400">Belum ada transaksi tercatat.</td></tr>`;
       } else {
         transaksiList.forEach((trx) => {
@@ -540,7 +686,7 @@
           const belanja = Number(trx.jumlah_harga || 0);
 
           totalUndian += pUndian;
-          totalHadiah += pHadiah;
+          totalHadiahDidapat += pHadiah;
           totalBelanja += belanja;
 
           const tr = document.createElement('tr');
@@ -554,21 +700,32 @@
         });
       }
 
+      const totalRedemp = redempList.reduce((acc, item) => acc + Number(item.redemp_poin || 0), 0);
+      const sisaPoinHadiah = Math.max(0, totalHadiahDidapat - totalRedemp);
+
       document.getElementById('adminPoinUndian').textContent = totalUndian.toLocaleString('id-ID');
-      document.getElementById('adminPoinHadiah').textContent = totalHadiah.toLocaleString('id-ID');
+      document.getElementById('adminPoinHadiah').textContent = sisaPoinHadiah.toLocaleString('id-ID');
+      document.getElementById('adminSubPoinHadiah').textContent = `Didapat: ${totalHadiahDidapat} • Ditukar: ${totalRedemp}`;
       document.getElementById('adminTotalBelanja').textContent = formatRupiah(totalBelanja);
-      document.getElementById('adminJumlahStruk').textContent = (transaksiList || []).length;
+      document.getElementById('adminJumlahStruk').textContent = transaksiList.length;
+
+      return { sisaPoinHadiah, redempList };
     }
 
-    // --- TAB 1: CARI MEMBER & INPUT MANUAL ---
+    // --- TAB 1: PILIH MEMBER & INPUT STRUK MANUAL ---
+    async function pilihMemberManual(member) {
+      memberTerpilih = member;
+      document.getElementById('selNama').textContent = member.nama_lengkap;
+      document.getElementById('selCard').textContent = `No. Kartu: ${member.member_card} • HP: ${member.telepon || '-'}`;
+      await muatPoinMemberAdmin(member.member_card);
+      document.getElementById('infoMemberBox').classList.remove('hidden');
+      document.getElementById('formStrukCard').classList.remove('hidden');
+    }
+
     document.getElementById('formCariMember').addEventListener('submit', async (e) => {
       e.preventDefault();
       const keyword = document.getElementById('cariMemberInput').value.trim();
       if (!keyword) return;
-
-      const btnCari = document.getElementById('btnCariMember');
-      btnCari.disabled = true;
-      btnCari.textContent = 'Mencari...';
 
       const { data, error } = await db
         .from('konsumen')
@@ -576,29 +733,11 @@
         .or(`member_card.ilike.%${keyword}%,nama_lengkap.ilike.%${keyword}%,telepon.ilike.%${keyword}%`)
         .limit(1);
 
-      btnCari.disabled = false;
-      btnCari.textContent = 'Cek & Pilih Member';
-
-      if (error) {
-        alert('Error database: ' + error.message);
+      if (error || !data || data.length === 0) {
+        alert('Konsumen tidak ditemukan! Silakan daftarkan member baru di tab "3. Member Baru".');
         return;
       }
-      if (!data || data.length === 0) {
-        alert('Konsumen tidak ditemukan! Silakan daftarkan member baru di tab "2. Tambah Konsumen Baru".');
-        document.getElementById('infoMemberBox').classList.add('hidden');
-        document.getElementById('formStrukCard').classList.add('hidden');
-        memberTerpilih = null;
-        return;
-      }
-
-      memberTerpilih = data[0];
-      document.getElementById('selNama').textContent = memberTerpilih.nama_lengkap;
-      document.getElementById('selCard').textContent = 'No. Kartu: ' + memberTerpilih.member_card;
-
-      await muatPoinMemberAdmin(memberTerpilih.member_card);
-
-      document.getElementById('infoMemberBox').classList.remove('hidden');
-      document.getElementById('formStrukCard').classList.remove('hidden');
+      pilihMemberManual(data[0]);
     });
 
     document.getElementById('nominalBelanja').addEventListener('input', (e) => {
@@ -658,18 +797,303 @@
       await muatPoinMemberAdmin(memberTerpilih.member_card);
     });
 
-    // --- DOWNLOAD TEMPLATE EXCEL (.XLSX) ---
-    function downloadTemplateKonsumen() {
-      const sampleData = [
-        {
-          member_card: '880055960531',
-          nama_lengkap: 'CONTOH NAMA MEMBER',
-          telepon: '081234567890',
-          alamat: 'GARUT KOTA',
-          resiter: ADMIN_ID,
-          pembuatan: '04/12/2026'
+    // --- TAB 2: REDEMP HADIAH ---
+    function bukaRedempUntukMemberTerpilih() {
+      if (!memberTerpilih) return;
+      switchTab('redemp');
+      document.getElementById('cariMemberRedempInput').value = memberTerpilih.member_card;
+      pilihMemberRedemp(memberTerpilih);
+    }
+
+    async function muatKatalogHadiahAdmin() {
+      const { data, error } = await db
+        .from('hadiah')
+        .select('*')
+        .order('butuh_poin', { ascending: true });
+
+      if (error || !data) return;
+      katalogHadiahList = data;
+      renderGridHadiahAdmin();
+    }
+
+    function renderGridHadiahAdmin() {
+      const grid = document.getElementById('adminGridHadiah');
+      grid.innerHTML = '';
+
+      katalogHadiahList.forEach((item) => {
+        const stok = Number(item.stok || 0);
+        const habis = stok <= 0 || String(item.status || '').toLowerCase() !== 'active';
+        const terpilih = hadiahDipilih && hadiahDipilih.id_hadiah === item.id_hadiah;
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.disabled = habis;
+        card.className = `text-left rounded-2xl border-2 overflow-hidden transition flex flex-col cursor-pointer ${
+          habis
+            ? 'border-stone-200 bg-stone-50 opacity-50 cursor-not-allowed'
+            : terpilih
+            ? 'border-[#991B1B] bg-amber-50/70 ring-2 ring-amber-400 shadow-md'
+            : 'border-stone-200 bg-white hover:border-amber-400'
+        }`;
+
+        card.innerHTML = `
+          <div class="aspect-[4/3] bg-stone-100 relative overflow-hidden w-full">
+            <img src="${getGiftImage(item.id_hadiah)}" alt="${item.nama_hadiah}" class="w-full h-full object-cover" />
+            <span class="absolute top-2 right-2 bg-[#991B1B] text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shadow">
+              ${item.butuh_poin} Poin
+            </span>
+          </div>
+          <div class="p-3 w-full">
+            <p class="font-extrabold text-xs sm:text-sm text-stone-900 line-clamp-1">${item.nama_hadiah}</p>
+            <p class="text-[11px] mt-1 font-bold ${habis ? 'text-red-600' : 'text-emerald-700'}">
+              ${habis ? 'Stok Habis' : 'Sisa Stok: ' + stok + ' pcs'}
+            </p>
+          </div>
+        `;
+
+        card.onclick = () => {
+          hadiahDipilih = item;
+          document.getElementById('redempQty').value = 1;
+          document.getElementById('redempQty').max = stok;
+          renderGridHadiahAdmin();
+          updatePanelKonfirmasiRedemp();
+        };
+
+        grid.appendChild(card);
+      });
+    }
+
+    async function pilihMemberRedemp(member) {
+      memberRedempTerpilih = member;
+      hadiahDipilih = null;
+      document.getElementById('panelKonfirmasiRedemp').classList.add('hidden');
+
+      const { sisaPoinHadiah, redempList } = await muatPoinMemberAdmin(member.member_card);
+      saldoPoinHadiahRedemp = sisaPoinHadiah;
+
+      document.getElementById('redempNama').textContent = member.nama_lengkap;
+      document.getElementById('redempCardNo').textContent = `No. Kartu: ${member.member_card} • HP: ${member.telepon || '-'}`;
+      document.getElementById('redempSaldoPoin').textContent = saldoPoinHadiah.toLocaleString('id-ID');
+
+      // Render riwayat redemp member ini
+      const tbody = document.getElementById('adminTabelRedempHistory');
+      tbody.innerHTML = '';
+      if (redempList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-3 text-center text-stone-400">Belum ada riwayat penukaran hadiah.</td></tr>`;
+      } else {
+        redempList.forEach((rd) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="py-2 pr-2 text-stone-500">${rd.pembuatan || '-'}</td>
+            <td class="py-2 pr-2 font-bold text-stone-800">${rd.nama_hadiah}</td>
+            <td class="py-2 pr-2 text-center font-bold text-[#991B1B]">-${rd.redemp_poin} Poin</td>
+            <td class="py-2 text-right text-stone-500">${rd.input || '-'}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      await muatKatalogHadiahAdmin();
+      document.getElementById('redempMemberCard').classList.remove('hidden');
+      document.getElementById('redempKatalogSection').classList.remove('hidden');
+    }
+
+    document.getElementById('formCariMemberRedemp').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const keyword = document.getElementById('cariMemberRedempInput').value.trim();
+      if (!keyword) return;
+
+      const { data, error } = await db
+        .from('konsumen')
+        .select('*')
+        .or(`member_card.ilike.%${keyword}%,nama_lengkap.ilike.%${keyword}%,telepon.ilike.%${keyword}%`)
+        .limit(1);
+
+      if (error || !data || data.length === 0) {
+        alert('Member tidak ditemukan!');
+        return;
+      }
+      pilihMemberRedemp(data[0]);
+    });
+
+    document.getElementById('redempQty').addEventListener('input', updatePanelKonfirmasiRedemp);
+
+    function updatePanelKonfirmasiRedemp() {
+      if (!hadiahDipilih || !memberRedempTerpilih) return;
+
+      const panel = document.getElementById('panelKonfirmasiRedemp');
+      const warnBox = document.getElementById('konfWarningBox');
+      const btnProses = document.getElementById('btnProsesRedemp');
+
+      const qty = Math.max(1, parseInt(document.getElementById('redempQty').value || '1', 10));
+      const poinUnit = Number(hadiahDipilih.butuh_poin || 0);
+      const stokTersedia = Number(hadiahDipilih.stok || 0);
+      const totalPoinButuh = qty * poinUnit;
+      const sisaSetelah = saldoPoinHadiahRedemp - totalPoinButuh;
+
+      document.getElementById('konfGiftImg').src = getGiftImage(hadiahDipilih.id_hadiah);
+      document.getElementById('konfGiftNama').textContent = hadiahDipilih.nama_hadiah;
+      document.getElementById('konfGiftPoinUnit').textContent = poinUnit;
+      document.getElementById('konfGiftStok').textContent = stokTersedia;
+      document.getElementById('konfTotalPoin').textContent = totalPoinButuh.toLocaleString('id-ID');
+
+      const sisaEl = document.getElementById('konfSisaSetelah');
+      sisaEl.textContent = sisaSetelah.toLocaleString('id-ID') + ' Poin';
+
+      warnBox.classList.add('hidden');
+      btnProses.disabled = false;
+
+      if (qty > stokTersedia) {
+        warnBox.textContent = `Stok tidak mencukupi! Sisa stok ${hadiahDipilih.nama_hadiah} hanya ${stokTersedia} pcs.`;
+        warnBox.classList.remove('hidden');
+        btnProses.disabled = true;
+        sisaEl.className = 'text-lg font-extrabold text-red-600';
+      } else if (totalPoinButuh > saldoPoinHadiahRedemp) {
+        warnBox.textContent = `Poin Hadiah tidak cukup! Dibutuhkan ${totalPoinButuh} poin, saldo member hanya ${saldoPoinHadiahRedemp} poin.`;
+        warnBox.classList.remove('hidden');
+        btnProses.disabled = true;
+        sisaEl.className = 'text-lg font-extrabold text-red-600';
+      } else {
+        sisaEl.className = 'text-lg font-extrabold text-emerald-700';
+      }
+
+      panel.classList.remove('hidden');
+    }
+
+    async function prosesRedempHadiah() {
+      if (!memberRedempTerpilih || !hadiahDipilih) return;
+
+      const qty = Math.max(1, parseInt(document.getElementById('redempQty').value || '1', 10));
+      const totalPoin = qty * Number(hadiahDipilih.butuh_poin || 0);
+      const stokBaru = Number(hadiahDipilih.stok || 0) - qty;
+
+      if (totalPoin > saldoPoinHadiahRedemp || stokBaru < 0) {
+        alert('Validasi gagal: Poin atau stok tidak mencukupi.');
+        return;
+      }
+
+      const labelHadiah = qty > 1 ? `${hadiahDipilih.nama_hadiah} (${qty}x)` : hadiahDipilih.nama_hadiah;
+      const yakin = confirm(
+        `Konfirmasi Penukaran Hadiah:\n\n` +
+        `Member: ${memberRedempTerpilih.nama_lengkap}\n` +
+        `Hadiah: ${labelHadiah}\n` +
+        `Poin Dipotong: ${totalPoin} Poin\n\n` +
+        `Lanjutkan penukaran?`
+      );
+      if (!yakin) return;
+
+      const btn = document.getElementById('btnProsesRedemp');
+      btn.disabled = true;
+      btn.textContent = 'Memproses Penukaran...';
+
+      const petugas = sessionStorage.getItem('asgar_petugas') || ADMIN_ID;
+      const idRedemp = 'RED-' + Date.now() + '-' + Math.floor(100 + Math.random() * 900);
+
+      // 1. Catat ke tabel redemp
+      const { error: errInsert } = await db
+        .from('redemp')
+        .insert([{
+          id_redemp: idRedemp,
+          member_card: memberRedempTerpilih.member_card,
+          nama_lengkap: memberRedempTerpilih.nama_lengkap,
+          nama_hadiah: labelHadiah,
+          redemp_poin: totalPoin,
+          input: petugas,
+          pembuatan: new Date().toLocaleString('id-ID')
+        }]);
+
+      if (errInsert) {
+        btn.disabled = false;
+        btn.textContent = 'Konfirmasi & Tukar Hadiah Sekarang';
+        alert('Gagal mencatat penukaran: ' + errInsert.message);
+        return;
+      }
+
+      // 2. Kurangi stok hadiah secara otomatis
+      await db
+        .from('hadiah')
+        .update({ stok: stokBaru })
+        .eq('id_hadiah', hadiahDipilih.id_hadiah);
+
+      btn.disabled = false;
+      btn.textContent = 'Konfirmasi & Tukar Hadiah Sekarang';
+
+      alert(`Penukaran Berhasil!\n${labelHadiah} telah ditukarkan oleh ${memberRedempTerpilih.nama_lengkap} (-${totalPoin} Poin).`);
+
+      // Refresh saldo poin member & stok hadiah real-time
+      await pilihMemberRedemp(memberRedempTerpilih);
+      if (memberTerpilih && memberTerpilih.member_card === memberRedempTerpilih.member_card) {
+        await muatPoinMemberAdmin(memberTerpilih.member_card);
+      }
+    }
+
+    // --- TAB 3: SIMPAN KONSUMEN BARU ---
+    document.getElementById('formTambahKonsumen').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const btn = document.getElementById('btnSimpanKonsumen');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan Data Konsumen...';
+
+      const memberCard = document.getElementById('newMemberCard').value.trim();
+      const namaLengkap = document.getElementById('newNamaLengkap').value.trim().toUpperCase();
+      const telepon = document.getElementById('newTelepon').value.trim();
+      const alamat = document.getElementById('newAlamat').value.trim().toUpperCase();
+      const resiter = sessionStorage.getItem('asgar_petugas') || ADMIN_ID;
+      const pembuatan = new Date().toLocaleDateString('id-ID');
+
+      const dataBaru = {
+        member_card: memberCard,
+        nama_lengkap: namaLengkap,
+        telepon: telepon,
+        alamat: alamat,
+        resiter: resiter,
+        pembuatan: pembuatan
+      };
+
+      const { error } = await db
+        .from('konsumen')
+        .insert([dataBaru]);
+
+      btn.disabled = false;
+      btn.textContent = 'Simpan Data Konsumen Baru';
+
+      if (error) {
+        if (error.code === '23505') {
+          alert(`DITOLAK: Nomor Kartu Member "${memberCard}" sudah terdaftar sebelumnya di database!`);
+        } else {
+          alert('Gagal mendaftarkan konsumen: ' + error.message);
         }
-      ];
+        return;
+      }
+
+      memberBaruTerdaftar = dataBaru;
+      document.getElementById('konsumenBaruMsg').textContent = `Sukses! ${namaLengkap} (${memberCard}) berhasil didaftarkan.`;
+      document.getElementById('konsumenBaruSuccessBox').classList.remove('hidden');
+
+      document.getElementById('newMemberCard').value = '';
+      document.getElementById('newNamaLengkap').value = '';
+      document.getElementById('newTelepon').value = '';
+      document.getElementById('newAlamat').value = '';
+    });
+
+    async function lanjutInputStrukMemberBaru() {
+      if (!memberBaruTerdaftar) return;
+      document.getElementById('cariMemberInput').value = memberBaruTerdaftar.member_card;
+      await pilihMemberManual(memberBaruTerdaftar);
+      switchTab('manual');
+    }
+
+    // --- DOWNLOAD & UPLOAD EXCEL (.XLSX) ---
+    function downloadTemplateKonsumen() {
+      const sampleData = [{
+        member_card: '880055960531',
+        nama_lengkap: 'CONTOH NAMA MEMBER',
+        telepon: '081234567890',
+        alamat: 'GARUT KOTA',
+        resiter: ADMIN_ID,
+        pembuatan: '04/12/2026'
+      }];
       const ws = XLSX.utils.json_to_sheet(sampleData);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'konsumen');
@@ -677,26 +1101,22 @@
     }
 
     function downloadTemplateTransaksi() {
-      const sampleData = [
-        {
-          member_card: '880055960531',
-          nama_konsumen: 'CONTOH NAMA MEMBER',
-          jumlah_harga: 700000,
-          nomor_jurnal: '030 159510 22121 111126',
-          pembuatan: '04/12/2026 10:30'
-        }
-      ];
+      const sampleData = [{
+        member_card: '880055960531',
+        nama_konsumen: 'CONTOH NAMA MEMBER',
+        jumlah_harga: 700000,
+        nomor_jurnal: '030 159510 22121 111126',
+        pembuatan: '04/12/2026 10:30'
+      }];
       const ws = XLSX.utils.json_to_sheet(sampleData);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'transaksi');
       XLSX.writeFile(wb, 'Template_Transaksi_ASGAR.xlsx');
     }
 
-    // --- BACA & UPLOAD EXCEL KONSUMEN ---
     document.getElementById('fileExcelKonsumen').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
-
       const reader = new FileReader();
       reader.onload = (evt) => {
         const wb = XLSX.read(evt.target.result, { type: 'binary' });
@@ -732,9 +1152,7 @@
       btn.disabled = true;
       btn.textContent = 'Mengunggah ke Supabase...';
 
-      const { error } = await db
-        .from('konsumen')
-        .upsert(parsedKonsumenRows, { onConflict: 'member_card' });
+      const { error } = await db.from('konsumen').upsert(parsedKonsumenRows, { onConflict: 'member_card' });
 
       btn.disabled = false;
       btn.textContent = 'Proses & Simpan Data Konsumen';
@@ -749,11 +1167,9 @@
       }
     }
 
-    // --- BACA & UPLOAD EXCEL TRANSAKSI ---
     document.getElementById('fileExcelTrx').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
-
       const reader = new FileReader();
       reader.onload = (evt) => {
         const wb = XLSX.read(evt.target.result, { type: 'binary' });
