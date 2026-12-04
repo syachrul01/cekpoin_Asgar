@@ -869,10 +869,11 @@
 
         const { sisaPoinHadiah, redempList } = await muatPoinMemberAdmin(member.member_card);
         saldoPoinHadiahRedemp = sisaPoinHadiah;
-
+        saldoPoinHadiah = sisaPoinHadiah;
+        
         document.getElementById('redempNama').textContent = member.nama_lengkap;
         document.getElementById('redempCardNo').textContent = `No. Kartu: ${member.member_card} • HP: ${member.telepon || '-'}`;
-        document.getElementById('redempSaldoPoin').textContent = saldoPoinHadiah.toLocaleString('id-ID');
+        document.getElementById('redempSaldoPoin').textContent = Number(sisaPoinHadiah).toLocaleString('id-ID');
 
         const tbody = document.getElementById('adminTabelRedempHistory');
         tbody.innerHTML = '';
