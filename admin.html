@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel Admin ASGAR — Cek Poin, Input & Upload Excel</title>
+  <title>Panel Admin ASGAR — Konsumen, Cek Poin & Transaksi</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -23,7 +23,7 @@
         </div>
         <div>
           <span class="text-[11px] uppercase tracking-widest text-amber-300 font-bold block">Panel Operasional CSO</span>
-          <h1 class="text-sm sm:text-base font-extrabold">Cek Poin & Input Transaksi ASGAR</h1>
+          <h1 class="text-sm sm:text-base font-extrabold">Cek Poin, Member & Transaksi ASGAR</h1>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -64,16 +64,19 @@
     <!-- SECTION 2: DASHBOARD ADMIN -->
     <div id="appSection" class="hidden space-y-6">
       <!-- Navigasi Tab -->
-      <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/80 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/80 flex flex-col lg:flex-row lg:justify-between lg:items-center gap-3">
         <div class="flex flex-wrap gap-2">
-          <button onclick="switchTab('manual')" id="tabBtnManual" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#991B1B] text-white cursor-pointer transition">
+          <button onclick="switchTab('manual')" id="tabBtnManual" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#991B1B] text-white cursor-pointer transition">
             1. Cek Poin & Input Struk
           </button>
-          <button onclick="switchTab('excelTrx')" id="tabBtnExcelTrx" class="px-4 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 cursor-pointer transition">
-            2. Upload Excel Transaksi (.xlsx)
+          <button onclick="switchTab('tambahKonsumen')" id="tabBtnTambahKonsumen" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 cursor-pointer transition">
+            2. Tambah Konsumen Baru
           </button>
-          <button onclick="switchTab('excelKonsumen')" id="tabBtnExcelKonsumen" class="px-4 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 cursor-pointer transition">
-            3. Upload Excel Konsumen (.xlsx)
+          <button onclick="switchTab('excelTrx')" id="tabBtnExcelTrx" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 cursor-pointer transition">
+            3. Upload Excel Transaksi
+          </button>
+          <button onclick="switchTab('excelKonsumen')" id="tabBtnExcelKonsumen" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 cursor-pointer transition">
+            4. Upload Excel Konsumen
           </button>
         </div>
         <span id="badgePetugas" class="text-xs bg-amber-50 border border-amber-200 text-amber-900 px-3 py-1.5 rounded-xl font-bold w-fit">
@@ -83,9 +86,13 @@
 
       <!-- TAB 1: CEK POIN MEMBER & INPUT STRUK MANUAL -->
       <div id="tabManual" class="space-y-6">
-        <!-- Langkah 1: Cari & Cek Poin Member -->
         <div class="bg-white rounded-3xl shadow-sm p-6 sm:p-7 border border-stone-200/80">
-          <h2 class="text-base font-extrabold text-stone-900 mb-1">Langkah 1: Panggil & Cek Poin Konsumen</h2>
+          <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-1">
+            <h2 class="text-base font-extrabold text-stone-900">Langkah 1: Panggil & Cek Poin Konsumen</h2>
+            <button onclick="switchTab('tambahKonsumen')" class="text-xs font-bold text-[#991B1B] hover:underline w-fit cursor-pointer">
+              + Member belum terdaftar? Daftar baru di sini
+            </button>
+          </div>
           <p class="text-xs text-stone-500 mb-4">Cari berdasarkan Nomor Kartu Member, Nama Lengkap, atau Nomor HP untuk melihat akumulasi poin saat ini.</p>
 
           <form id="formCariMember" class="flex flex-col sm:flex-row gap-2.5">
@@ -128,7 +135,7 @@
               </div>
             </div>
 
-            <!-- Ringkasan Riwayat Struk Member (Collapsible / Ringkas) -->
+            <!-- Ringkasan Riwayat Struk Member -->
             <details class="bg-stone-50/80 border border-stone-200/80 rounded-2xl p-3.5">
               <summary class="text-xs font-bold text-stone-700 cursor-pointer select-none">
                 Lihat Riwayat Struk Transaksi Member (<span id="adminJumlahStruk">0</span> struk)
@@ -201,7 +208,93 @@
         </div>
       </div>
 
-      <!-- TAB 2: UPLOAD EXCEL TRANSAKSI (.XLSX) -->
+      <!-- TAB 2: TAMBAH KONSUMEN BARU (MANUAL) -->
+      <div id="tabTambahKonsumen" class="hidden bg-white rounded-3xl shadow-sm p-6 sm:p-8 border border-stone-200/80 space-y-5">
+        <div class="border-b border-stone-100 pb-4">
+          <h2 class="text-lg font-extrabold text-stone-900">Pendaftaran Konsumen Member Baru</h2>
+          <p class="text-xs text-stone-500 mt-1">
+            Isi biodata member baru untuk pertama kali. Kolom disesuaikan langsung dengan struktur tabel <code class="bg-stone-100 px-1.5 py-0.5 rounded font-semibold">konsumen</code>.
+          </p>
+        </div>
+
+        <form id="formTambahKonsumen" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-stone-600 mb-1.5">Nomor Kartu Member (Wajib Unik) *</label>
+              <input
+                type="text"
+                id="newMemberCard"
+                required
+                placeholder="Contoh: 880055960531"
+                class="w-full px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200 text-sm font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-stone-600 mb-1.5">Nama Lengkap Konsumen *</label>
+              <input
+                type="text"
+                id="newNamaLengkap"
+                required
+                placeholder="Contoh: ADI NUGRAHA"
+                class="w-full px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200 text-sm uppercase focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-stone-600 mb-1.5">Nomor Telepon / WhatsApp *</label>
+              <input
+                type="tel"
+                id="newTelepon"
+                required
+                placeholder="Contoh: 081234567890"
+                class="w-full px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-stone-600 mb-1.5">Petugas Pendaftar (Resiter)</label>
+              <input
+                type="text"
+                id="newResiter"
+                readonly
+                class="w-full px-4 py-3 rounded-2xl bg-stone-100 border border-stone-200 text-sm text-stone-500 font-semibold cursor-not-allowed"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-stone-600 mb-1.5">Alamat Lengkap</label>
+            <textarea
+              id="newAlamat"
+              rows="2"
+              placeholder="Contoh: JL. SILIWANGI NO. 10, GARUT KOTA"
+              class="w-full px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+            ></textarea>
+          </div>
+
+          <button
+            type="submit"
+            id="btnSimpanKonsumen"
+            class="w-full bg-gradient-to-r from-[#991B1B] to-[#7F1D1D] hover:from-[#B91C1C] hover:to-[#991B1B] text-white font-bold py-3.5 rounded-2xl text-sm shadow-md shadow-red-900/20 transition cursor-pointer"
+          >
+            Simpan Data Konsumen Baru
+          </button>
+        </form>
+
+        <!-- Notifikasi Sukses + Pintasan Langsung Input Struk -->
+        <div id="konsumenBaruSuccessBox" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+          <div>
+            <p class="text-xs font-extrabold text-emerald-900" id="konsumenBaruMsg">Konsumen berhasil didaftarkan!</p>
+            <p class="text-[11px] text-emerald-700 mt-0.5">Member baru sekarang sudah siap menerima input struk belanja.</p>
+          </div>
+          <button onclick="lanjutInputStrukMemberBaru()" class="shrink-0 bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs cursor-pointer transition">
+            Lanjut Input Struk Member Ini &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 3: UPLOAD EXCEL TRANSAKSI (.XLSX) -->
       <div id="tabExcelTrx" class="hidden bg-white rounded-3xl shadow-sm p-6 sm:p-8 border border-stone-200/80 space-y-5">
         <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 border-b border-stone-100 pb-5">
           <div>
@@ -231,7 +324,7 @@
         </div>
       </div>
 
-      <!-- TAB 3: UPLOAD EXCEL KONSUMEN (.XLSX) -->
+      <!-- TAB 4: UPLOAD EXCEL KONSUMEN (.XLSX) -->
       <div id="tabExcelKonsumen" class="hidden bg-white rounded-3xl shadow-sm p-6 sm:p-8 border border-stone-200/80 space-y-5">
         <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 border-b border-stone-100 pb-5">
           <div>
@@ -272,6 +365,7 @@
     const ADMIN_PASS = '654321';
 
     let memberTerpilih = null;
+    let memberBaruTerdaftar = null;
     let parsedKonsumenRows = [];
     let parsedTrxRows = [];
 
@@ -289,6 +383,7 @@
         document.getElementById('appSection').classList.remove('hidden');
         document.getElementById('btnLogout').classList.remove('hidden');
         document.getElementById('badgePetugas').textContent = 'Admin: ' + petugas;
+        document.getElementById('newResiter').value = petugas;
         btnCekPoin.textContent = 'Keluar & Cek Poin';
       } else {
         btnCekPoin.textContent = 'Halaman Cek Poin';
@@ -328,8 +423,13 @@
 
     // --- TABS ---
     function switchTab(tab) {
-      const tabs = ['Manual', 'ExcelTrx', 'ExcelKonsumen'];
-      const mapKey = { manual: 'Manual', excelTrx: 'ExcelTrx', excelKonsumen: 'ExcelKonsumen' };
+      const tabs = ['Manual', 'TambahKonsumen', 'ExcelTrx', 'ExcelKonsumen'];
+      const mapKey = {
+        manual: 'Manual',
+        tambahKonsumen: 'TambahKonsumen',
+        excelTrx: 'ExcelTrx',
+        excelKonsumen: 'ExcelKonsumen'
+      };
       const activeKey = mapKey[tab];
 
       tabs.forEach((t) => {
@@ -337,12 +437,78 @@
         const btn = document.getElementById('tabBtn' + t);
         if (t === activeKey) {
           panel.classList.remove('hidden');
-          btn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-[#991B1B] text-white cursor-pointer transition';
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-[#991B1B] text-white cursor-pointer transition';
         } else {
           panel.classList.add('hidden');
-          btn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 cursor-pointer transition';
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 cursor-pointer transition';
         }
       });
+    }
+
+    // --- TAB 2: SIMPAN KONSUMEN BARU ---
+    document.getElementById('formTambahKonsumen').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const btn = document.getElementById('btnSimpanKonsumen');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan Data Konsumen...';
+
+      const memberCard = document.getElementById('newMemberCard').value.trim();
+      const namaLengkap = document.getElementById('newNamaLengkap').value.trim().toUpperCase();
+      const telepon = document.getElementById('newTelepon').value.trim();
+      const alamat = document.getElementById('newAlamat').value.trim().toUpperCase();
+      const resiter = sessionStorage.getItem('asgar_petugas') || ADMIN_ID;
+      const pembuatan = new Date().toLocaleDateString('id-ID');
+
+      const dataBaru = {
+        member_card: memberCard,
+        nama_lengkap: namaLengkap,
+        telepon: telepon,
+        alamat: alamat,
+        resiter: resiter,
+        pembuatan: pembuatan
+      };
+
+      const { error } = await db
+        .from('konsumen')
+        .insert([dataBaru]);
+
+      btn.disabled = false;
+      btn.textContent = 'Simpan Data Konsumen Baru';
+
+      if (error) {
+        if (error.code === '23505') {
+          alert(`DITOLAK: Nomor Kartu Member "${memberCard}" sudah terdaftar sebelumnya di database!`);
+        } else {
+          alert('Gagal mendaftarkan konsumen: ' + error.message);
+        }
+        return;
+      }
+
+      memberBaruTerdaftar = dataBaru;
+      document.getElementById('konsumenBaruMsg').textContent = `Sukses! ${namaLengkap} (${memberCard}) berhasil didaftarkan.`;
+      document.getElementById('konsumenBaruSuccessBox').classList.remove('hidden');
+
+      // Reset form input konsumen baru
+      document.getElementById('newMemberCard').value = '';
+      document.getElementById('newNamaLengkap').value = '';
+      document.getElementById('newTelepon').value = '';
+      document.getElementById('newAlamat').value = '';
+    });
+
+    async function lanjutInputStrukMemberBaru() {
+      if (!memberBaruTerdaftar) return;
+      memberTerpilih = memberBaruTerdaftar;
+
+      document.getElementById('cariMemberInput').value = memberTerpilih.member_card;
+      document.getElementById('selNama').textContent = memberTerpilih.nama_lengkap;
+      document.getElementById('selCard').textContent = 'No. Kartu: ' + memberTerpilih.member_card;
+
+      await muatPoinMemberAdmin(memberTerpilih.member_card);
+
+      document.getElementById('infoMemberBox').classList.remove('hidden');
+      document.getElementById('formStrukCard').classList.remove('hidden');
+      switchTab('manual');
     }
 
     // --- FUNGSI CEK POIN & RIWAYAT MEMBER DI ADMIN ---
@@ -418,7 +584,7 @@
         return;
       }
       if (!data || data.length === 0) {
-        alert('Konsumen tidak ditemukan! Silakan upload data konsumen dulu jika member baru.');
+        alert('Konsumen tidak ditemukan! Silakan daftarkan member baru di tab "2. Tambah Konsumen Baru".');
         document.getElementById('infoMemberBox').classList.add('hidden');
         document.getElementById('formStrukCard').classList.add('hidden');
         memberTerpilih = null;
@@ -429,7 +595,6 @@
       document.getElementById('selNama').textContent = memberTerpilih.nama_lengkap;
       document.getElementById('selCard').textContent = 'No. Kartu: ' + memberTerpilih.member_card;
 
-      // Tarik & tampilkan akumulasi poin member tersebut sebelum input struk
       await muatPoinMemberAdmin(memberTerpilih.member_card);
 
       document.getElementById('infoMemberBox').classList.remove('hidden');
@@ -455,7 +620,7 @@
       const nominal = Number(document.getElementById('nominalBelanja').value || 0);
       const poin = Math.floor(nominal / 350000);
       const petugas = sessionStorage.getItem('asgar_petugas') || ADMIN_ID;
-      const idTransaksi = 'TRX-' + Date.now();
+      const idTransaksi = 'TRX-' + Date.now() + '-' + Math.floor(100 + Math.random() * 900);
 
       const { error } = await db
         .from('transaksi')
@@ -490,7 +655,6 @@
       document.getElementById('previewUndian').textContent = '0';
       document.getElementById('previewHadiah').textContent = '0';
 
-      // Perbarui otomatis tampilan total poin & riwayat struk member di layar admin
       await muatPoinMemberAdmin(memberTerpilih.member_card);
     });
 
