@@ -83,7 +83,6 @@
 
         <!-- Grid Poin Undian & Poin Hadiah -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5">
-          <!-- Card Poin Undian -->
           <div class="rounded-2xl p-5 bg-gradient-to-br from-amber-50 via-yellow-50/70 to-amber-100/50 border border-amber-300/70 relative overflow-hidden">
             <div class="flex justify-between items-start">
               <div>
@@ -95,7 +94,6 @@
             <p class="text-xs text-amber-800/80 mt-3">1 Poin setiap kelipatan Rp 350.000</p>
           </div>
 
-          <!-- Card Poin Hadiah -->
           <div class="rounded-2xl p-5 bg-gradient-to-br from-red-50 via-rose-50/70 to-amber-50/40 border border-red-200/80 relative overflow-hidden">
             <div class="flex justify-between items-start">
               <div>
@@ -140,6 +138,10 @@
   </footer>
 
   <script>
+    // PENGAMANAN: Hapus otomatis sesi admin setiap kali halaman utama Cek Poin dibuka
+    sessionStorage.removeItem('asgar_petugas');
+    localStorage.removeItem('asgar_petugas');
+
     const SUPABASE_URL = 'https://yptlrlszaxpvymuvrvcf.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_QIuHeQ6B-mDCE5fONAldQQ_7GPQ3y75';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
