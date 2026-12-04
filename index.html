@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cek Poin Member — ASGAR Yogya Garut</title>
+  <title>Cek Poin & Katalog Hadiah — ASGAR Yogya Garut</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -15,14 +15,14 @@
 
   <!-- Top Navbar -->
   <nav class="bg-gradient-to-r from-[#7F1D1D] via-[#991B1B] to-[#7F1D1D] text-white border-b border-amber-400/30 shadow-lg">
-    <div class="max-w-3xl mx-auto px-4 py-3.5 flex justify-between items-center">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 flex justify-between items-center">
       <div class="flex items-center gap-3">
         <div class="bg-white/95 p-1.5 rounded-xl shadow-sm">
           <img src="assets/asgar-logo.webp" alt="Logo ASGAR" class="h-9 w-auto object-contain" />
         </div>
         <div>
           <span class="text-[11px] uppercase tracking-widest text-amber-300 font-bold block">Yogya Kota Garut</span>
-          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">Cek Poin Konsumen Setia</h1>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">Cek Poin & Katalog Hadiah</h1>
         </div>
       </div>
       <a href="admin.html" class="text-xs bg-white/10 hover:bg-white/20 border border-amber-300/40 text-amber-100 px-3.5 py-2 rounded-xl font-semibold transition">
@@ -32,7 +32,7 @@
   </nav>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-8 sm:py-10">
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-8 sm:py-10 space-y-8">
     <!-- Hero & Search Card -->
     <div class="bg-white rounded-3xl shadow-[0_8px_30px_rgb(127,29,29,0.06)] p-6 sm:p-8 border border-amber-900/10 relative overflow-hidden">
       <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-400 via-red-700 to-amber-400"></div>
@@ -64,10 +64,10 @@
     </div>
 
     <!-- Status / Error Message -->
-    <div id="statusBox" class="hidden mt-6 text-center text-sm font-medium p-4 rounded-2xl"></div>
+    <div id="statusBox" class="hidden text-center text-sm font-medium p-4 rounded-2xl"></div>
 
     <!-- Hasil Poin Member -->
-    <div id="hasilBox" class="hidden mt-6 space-y-5">
+    <div id="hasilBox" class="hidden space-y-5">
       <!-- Kartu Identitas & Ringkasan Poin -->
       <div class="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-6 sm:p-8 border border-stone-200/80">
         <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 pb-5 border-b border-stone-100">
@@ -81,9 +81,9 @@
           </div>
         </div>
 
-        <!-- Grid Poin Undian & Poin Hadiah -->
+        <!-- Grid Poin Undian & Sisa Poin Hadiah -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5">
-          <div class="rounded-2xl p-5 bg-gradient-to-br from-amber-50 via-yellow-50/70 to-amber-100/50 border border-amber-300/70 relative overflow-hidden">
+          <div class="rounded-2xl p-5 bg-gradient-to-br from-amber-50 via-yellow-50/70 to-amber-100/50 border border-amber-300/70">
             <div class="flex justify-between items-start">
               <div>
                 <p class="text-xs font-extrabold text-amber-900 uppercase tracking-wider">Total Poin Undian</p>
@@ -94,15 +94,15 @@
             <p class="text-xs text-amber-800/80 mt-3">1 Poin setiap kelipatan Rp 350.000</p>
           </div>
 
-          <div class="rounded-2xl p-5 bg-gradient-to-br from-red-50 via-rose-50/70 to-amber-50/40 border border-red-200/80 relative overflow-hidden">
+          <div class="rounded-2xl p-5 bg-gradient-to-br from-red-50 via-rose-50/70 to-amber-50/40 border border-red-200/80">
             <div class="flex justify-between items-start">
               <div>
-                <p class="text-xs font-extrabold text-[#7F1D1D] uppercase tracking-wider">Total Poin Hadiah</p>
+                <p class="text-xs font-extrabold text-[#7F1D1D] uppercase tracking-wider">Sisa Poin Hadiah</p>
                 <p id="resPoinHadiah" class="text-4xl font-extrabold text-[#991B1B] mt-2">0</p>
               </div>
-              <span class="bg-red-800/10 text-[#991B1B] text-[11px] font-bold px-2.5 py-1 rounded-full">Hadiah</span>
+              <span class="bg-red-800/10 text-[#991B1B] text-[11px] font-bold px-2.5 py-1 rounded-full">Siap Tukar</span>
             </div>
-            <p class="text-xs text-red-900/75 mt-3">Dapat ditukarkan sesuai katalog hadiah</p>
+            <p id="resDetailPoinHadiah" class="text-xs text-red-900/75 mt-3">Total diperoleh: 0 &bull; Ditukar: 0</p>
           </div>
         </div>
       </div>
@@ -130,7 +130,45 @@
           </table>
         </div>
       </div>
+
+      <!-- Riwayat Penukaran Hadiah (Redemp) -->
+      <div class="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-6 sm:p-8 border border-stone-200/80">
+        <div class="flex justify-between items-center mb-4">
+          <h4 class="font-extrabold text-base text-stone-900">Riwayat Penukaran Hadiah</h4>
+          <span id="resTotalRedemp" class="text-xs font-bold text-[#991B1B] bg-red-100/80 px-3 py-1 rounded-full">
+            Total Ditukar: 0 Poin
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-stone-200 text-[11px] text-stone-400 uppercase tracking-wider">
+                <th class="py-3 pr-3">Tanggal</th>
+                <th class="py-3 pr-3">Hadiah Ditukar</th>
+                <th class="py-3 text-center">Poin Terpakai</th>
+              </tr>
+            </thead>
+            <tbody id="tabelRiwayatRedemp" class="divide-y divide-stone-100"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
+
+    <!-- KATALOG HADIAH PENUKARAN POIN (PUBLIK) -->
+    <section class="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-6 sm:p-8 border border-stone-200/80">
+      <div class="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-2 mb-6">
+        <div>
+          <span class="text-[11px] uppercase tracking-widest text-amber-700 font-bold">Penukaran Poin Hadiah</span>
+          <h3 class="text-lg sm:text-xl font-extrabold text-stone-900">Katalog Hadiah ASGAR</h3>
+        </div>
+        <p class="text-xs text-stone-500">Tukarkan Poin Hadiah Anda di meja layanan CSO Yogya Garut.</p>
+      </div>
+
+      <div id="gridKatalogHadiah" class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <p class="col-span-full text-center text-xs text-stone-400 py-6">Memuat katalog hadiah...</p>
+      </div>
+    </section>
   </main>
 
   <footer class="text-center py-6 text-xs text-stone-400">
@@ -138,7 +176,6 @@
   </footer>
 
   <script>
-    // PENGAMANAN: Hapus otomatis sesi admin setiap kali halaman utama Cek Poin dibuka
     sessionStorage.removeItem('asgar_petugas');
     localStorage.removeItem('asgar_petugas');
 
@@ -146,13 +183,68 @@
     const SUPABASE_KEY = 'sb_publishable_QIuHeQ6B-mDCE5fONAldQQ_7GPQ3y75';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const formCekPoin = document.getElementById('formCekPoin');
-    const statusBox = document.getElementById('statusBox');
-    const hasilBox = document.getElementById('hasilBox');
+    // Mapping gambar hadiah di folder assets/ GitHub
+    const GIFT_IMAGES = {
+      'GIFT-101': 'assets/yoa-cuci.jpg',
+      'GIFT-102': 'assets/yocoffee.jpg',
+      'GIFT-103': 'assets/minyak.jpg',
+      'GIFT-104': 'assets/tissue.jpeg',
+      'GIFT-105': 'assets/bolit.jpg',
+      'GIFT-106': 'assets/tumbler.jpg'
+    };
+
+    function getGiftImage(idHadiah) {
+      return GIFT_IMAGES[idHadiah] || 'assets/asgar-logo.webp';
+    }
 
     function formatRupiah(angka) {
       return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
     }
+
+    // Muat Katalog Hadiah saat halaman dibuka
+    async function muatKatalogHadiahPublik() {
+      const { data, error } = await db
+        .from('hadiah')
+        .select('*')
+        .order('butuh_poin', { ascending: true });
+
+      const grid = document.getElementById('gridKatalogHadiah');
+      if (error || !data || data.length === 0) {
+        grid.innerHTML = `<p class="col-span-full text-center text-xs text-stone-400 py-4">Katalog hadiah belum tersedia.</p>`;
+        return;
+      }
+
+      grid.innerHTML = '';
+      data.forEach((item) => {
+        const stok = Number(item.stok || 0);
+        const habis = stok <= 0 || String(item.status || '').toLowerCase() !== 'active';
+
+        const card = document.createElement('div');
+        card.className = `rounded-2xl border ${habis ? 'border-stone-200 bg-stone-50 opacity-60' : 'border-stone-200/90 bg-white hover:border-amber-400 hover:shadow-md'} overflow-hidden transition flex flex-col`;
+        card.innerHTML = `
+          <div class="aspect-square bg-stone-100 relative overflow-hidden">
+            <img src="${getGiftImage(item.id_hadiah)}" alt="${item.nama_hadiah}" class="w-full h-full object-cover" />
+            <span class="absolute top-2.5 right-2.5 bg-[#991B1B] text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow">
+              ${item.butuh_poin} Poin
+            </span>
+          </div>
+          <div class="p-3.5 flex-1 flex flex-col justify-between">
+            <h4 class="font-bold text-xs sm:text-sm text-stone-900 line-clamp-2">${item.nama_hadiah}</h4>
+            <div class="mt-2 pt-2 border-t border-stone-100 flex justify-between items-center text-[11px]">
+              <span class="text-stone-400">Stok tersedia</span>
+              <span class="font-bold ${habis ? 'text-red-600' : 'text-emerald-700'}">${habis ? 'Habis' : stok + ' pcs'}</span>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+    muatKatalogHadiahPublik();
+
+    // Cek Poin Member
+    const formCekPoin = document.getElementById('formCekPoin');
+    const statusBox = document.getElementById('statusBox');
+    const hasilBox = document.getElementById('hasilBox');
 
     function tampilkanStatus(pesan, tipe = 'info') {
       statusBox.classList.remove('hidden', 'bg-red-50', 'text-red-800', 'border-red-200', 'bg-amber-50', 'text-amber-900', 'border-amber-200');
@@ -171,7 +263,7 @@
       if (!keyword) return;
 
       hasilBox.classList.add('hidden');
-      tampilkanStatus('Mencari data member & menghitung akumulasi poin...', 'info');
+      tampilkanStatus('Mencari data member & menghitung sisa poin...', 'info');
 
       const { data: members, error: errMember } = await db
         .from('konsumen')
@@ -191,25 +283,28 @@
 
       const member = members[0];
 
-      const { data: transaksiList, error: errTrx } = await db
-        .from('transaksi')
-        .select('*')
-        .eq('member_card', member.member_card)
-        .eq('status', 'Approved');
+      // Ambil transaksi & riwayat redemp secara paralel
+      const [trxRes, redempRes] = await Promise.all([
+        db.from('transaksi').select('*').eq('member_card', member.member_card).eq('status', 'Approved'),
+        db.from('redemp').select('*').eq('member_card', member.member_card)
+      ]);
 
-      if (errTrx) {
-        tampilkanStatus('Gagal memuat transaksi: ' + errTrx.message, 'error');
+      if (trxRes.error) {
+        tampilkanStatus('Gagal memuat transaksi: ' + trxRes.error.message, 'error');
         return;
       }
 
+      const transaksiList = trxRes.data || [];
+      const redempList = redempRes.data || [];
+
       let totalUndian = 0;
-      let totalHadiah = 0;
+      let totalHadiahDidapat = 0;
       let totalBelanja = 0;
 
       const tbody = document.getElementById('tabelRiwayat');
       tbody.innerHTML = '';
 
-      if (!transaksiList || transaksiList.length === 0) {
+      if (transaksiList.length === 0) {
         tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-stone-400 text-xs">Belum ada riwayat transaksi tercatat.</td></tr>`;
       } else {
         transaksiList.forEach((trx) => {
@@ -218,7 +313,7 @@
           const belanja = Number(trx.jumlah_harga || 0);
 
           totalUndian += pUndian;
-          totalHadiah += pHadiah;
+          totalHadiahDidapat += pHadiah;
           totalBelanja += belanja;
 
           const tr = document.createElement('tr');
@@ -236,11 +331,40 @@
         });
       }
 
+      // Hitung total poin yang sudah ditukar (redemp)
+      let totalRedemp = 0;
+      const tbodyRedemp = document.getElementById('tabelRiwayatRedemp');
+      tbodyRedemp.innerHTML = '';
+
+      if (redempList.length === 0) {
+        tbodyRedemp.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-stone-400 text-xs">Belum pernah melakukan penukaran hadiah.</td></tr>`;
+      } else {
+        redempList.forEach((rd) => {
+          const poinTerpakai = Number(rd.redemp_poin || 0);
+          totalRedemp += poinTerpakai;
+
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-stone-50/80 transition';
+          tr.innerHTML = `
+            <td class="py-3 pr-3 text-xs text-stone-500">${rd.pembuatan || '-'}</td>
+            <td class="py-3 pr-3 text-xs font-bold text-stone-800">${rd.nama_hadiah || '-'}</td>
+            <td class="py-3 text-center">
+              <span class="inline-block bg-stone-200 text-stone-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">-${poinTerpakai} Poin</span>
+            </td>
+          `;
+          tbodyRedemp.appendChild(tr);
+        });
+      }
+
+      const sisaPoinHadiah = Math.max(0, totalHadiahDidapat - totalRedemp);
+
       document.getElementById('resNama').textContent = member.nama_lengkap;
       document.getElementById('resCard').textContent = member.member_card;
       document.getElementById('resPoinUndian').textContent = totalUndian.toLocaleString('id-ID');
-      document.getElementById('resPoinHadiah').textContent = totalHadiah.toLocaleString('id-ID');
+      document.getElementById('resPoinHadiah').textContent = sisaPoinHadiah.toLocaleString('id-ID');
+      document.getElementById('resDetailPoinHadiah').textContent = `Total diperoleh: ${totalHadiahDidapat} • Sudah ditukar: ${totalRedemp}`;
       document.getElementById('resTotalBelanja').textContent = 'Total Belanja: ' + formatRupiah(totalBelanja);
+      document.getElementById('resTotalRedemp').textContent = `Total Ditukar: ${totalRedemp} Poin`;
 
       statusBox.classList.add('hidden');
       hasilBox.classList.remove('hidden');
