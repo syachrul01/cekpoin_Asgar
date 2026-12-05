@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="id">
-  
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -17,7 +16,7 @@
 
   <!-- Navbar -->
   <nav class="bg-gradient-to-r from-[#7F1D1D] via-[#991B1B] to-[#7F1D1D] text-white border-b border-amber-400/30 shadow-lg">
-    <div class="max-w-5xl mx-auto px-4 py-3.5 flex justify-between items-center">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-3">
       <div class="flex items-center gap-3">
         <div class="bg-white/95 p-1.5 rounded-xl shadow-sm">
           <img src="assets/asgar-logo.webp" alt="Logo ASGAR" class="h-9 w-auto object-contain" />
@@ -27,7 +26,7 @@
           <h1 class="text-sm sm:text-base font-extrabold">Redemp Hadiah, Cek Poin & Transaksi</h1>
         </div>
       </div>
-     <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2">
         <a href="undian.html" class="text-xs bg-amber-400 hover:bg-amber-300 text-stone-950 px-3.5 py-2 rounded-xl font-extrabold transition shadow-sm">
           🎰 Layar Undian
         </a>
@@ -38,13 +37,10 @@
           Keluar
         </button>
       </div>
-      </div>
     </div>
   </nav>
 
-  
-
-  <main class="max-w-5xl mx-auto px-4 py-8">
+  <main class="max-w-6xl mx-auto px-4 py-8">
     <!-- SECTION 1: LOGIN PETUGAS -->
     <div id="loginSection" class="max-w-md mx-auto bg-white rounded-3xl shadow-[0_8px_30px_rgb(127,29,29,0.06)] p-7 border border-amber-900/10">
       <div class="text-center mb-6">
@@ -71,7 +67,7 @@
     <!-- SECTION 2: DASHBOARD ADMIN -->
     <div id="appSection" class="hidden space-y-6">
       <!-- Navigasi Tab -->
-      <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/80 flex flex-col lg:flex-row lg:justify-between lg:items-center gap-3">
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/80 flex flex-col xl:flex-row xl:justify-between xl:items-center gap-3">
         <div class="flex flex-wrap gap-2">
           <button onclick="switchTab('manual')" id="tabBtnManual" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#991B1B] text-white cursor-pointer transition">
             1. Cek Poin & Input Struk
@@ -87,6 +83,9 @@
           </button>
           <button onclick="switchTab('excelKonsumen')" id="tabBtnExcelKonsumen" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 cursor-pointer transition">
             5. Excel Konsumen
+          </button>
+          <button onclick="switchTab('leaderboard')" id="tabBtnLeaderboard" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 cursor-pointer transition">
+            🏆 6. Leaderboard
           </button>
         </div>
         <span id="badgePetugas" class="text-xs bg-amber-50 border border-amber-200 text-amber-900 px-3 py-1.5 rounded-xl font-bold w-fit">
@@ -451,6 +450,112 @@
           <div id="logKonsumenUpload" class="hidden p-4 rounded-2xl text-xs font-medium"></div>
         </div>
       </div>
+
+      <!-- TAB 6: LEADERBOARD PERINGKAT KONSUMEN -->
+      <div id="tabLeaderboard" class="hidden space-y-6">
+        <!-- Header & Kontrol Filter -->
+        <div class="bg-white rounded-3xl shadow-sm p-6 sm:p-7 border border-stone-200/80 space-y-5">
+          <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-4 border-b border-stone-100 pb-5">
+            <div>
+              <span class="text-[11px] uppercase tracking-widest text-amber-700 font-bold">Analitik & Monitoring CSO</span>
+              <h2 class="text-lg sm:text-xl font-extrabold text-stone-900">Leaderboard Konsumen Setia ASGAR</h2>
+              <p class="text-xs text-stone-500 mt-0.5">Pantau peringkat konsumen berdasarkan omzet belanja, saldo poin hadiah tersisa, maupun frekuensi kunjungan.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="lbLimitSelect" onchange="renderLeaderboard()" class="px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-xs font-bold text-stone-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="20">Tampilkan Top 20</option>
+                <option value="50">Tampilkan Top 50</option>
+                <option value="ALL">Semua Member Aktif</option>
+              </select>
+              <button onclick="muatLeaderboard()" id="btnRefreshLb" class="bg-stone-900 hover:bg-stone-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs cursor-pointer transition">
+                ↻ Refresh Data
+              </button>
+              <button onclick="exportLeaderboardExcel()" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-950 font-bold px-4 py-2.5 rounded-xl text-xs cursor-pointer transition">
+                ⬇ Export Excel (.xlsx)
+              </button>
+            </div>
+          </div>
+
+          <!-- Ringkasan Global Program ASGAR -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="rounded-2xl p-4 bg-stone-50 border border-stone-200/80">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-stone-400">Member Bertransaksi</p>
+              <p id="lbStatMember" class="text-xl sm:text-2xl font-extrabold text-stone-900 mt-1">0</p>
+            </div>
+            <div class="rounded-2xl p-4 bg-amber-50/70 border border-amber-200/80">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800">Total Omzet Tercatat</p>
+              <p id="lbStatOmzet" class="text-lg sm:text-xl font-extrabold text-amber-700 mt-1.5">Rp 0</p>
+            </div>
+            <div class="rounded-2xl p-4 bg-amber-50/40 border border-amber-200/60">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-900">Total Tiket Undian</p>
+              <p id="lbStatUndian" class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1">0</p>
+            </div>
+            <div class="rounded-2xl p-4 bg-red-50/70 border border-red-200/80">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#7F1D1D]">Sisa Poin Hadiah Beredar</p>
+              <p id="lbStatSisaHadiah" class="text-xl sm:text-2xl font-extrabold text-[#991B1B] mt-1">0</p>
+            </div>
+          </div>
+
+          <!-- 3 Pilihan Kategori Leaderboard -->
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button
+              type="button"
+              onclick="setKategoriLeaderboard('belanja')"
+              id="lbCatBelanja"
+              class="px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-[#991B1B] text-white shadow-sm cursor-pointer transition"
+            >
+              💰 Top Belanja & Poin Undian
+            </button>
+            <button
+              type="button"
+              onclick="setKategoriLeaderboard('hadiah')"
+              id="lbCatHadiah"
+              class="px-4 py-2.5 rounded-2xl text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 cursor-pointer transition"
+            >
+              🎁 Top Sisa Poin Hadiah (Belum Ditukar)
+            </button>
+            <button
+              type="button"
+              onclick="setKategoriLeaderboard('struk')"
+              id="lbCatStruk"
+              class="px-4 py-2.5 rounded-2xl text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 cursor-pointer transition"
+            >
+              🧾 Top Frekuensi Kunjungan (Struk)
+            </button>
+          </div>
+        </div>
+
+        <!-- Podium Top 3 -->
+        <div id="lbPodiumGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+        <!-- Tabel Peringkat Lengkap -->
+        <div class="bg-white rounded-3xl shadow-sm p-6 sm:p-7 border border-stone-200/80 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+            <h3 id="lbTableTitle" class="text-base font-extrabold text-stone-900">Peringkat Top Belanja & Poin Undian</h3>
+            <span id="lbSubCaption" class="text-xs text-stone-500">Diurutkan dari nominal belanja tertinggi</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-stone-200 text-[11px] text-stone-400 uppercase tracking-wider">
+                  <th class="py-3 pr-3 w-16">Rank</th>
+                  <th class="py-3 pr-3">Nama Member & No. Kartu</th>
+                  <th class="py-3 pr-3">No. HP</th>
+                  <th class="py-3 pr-3 text-center">Struk</th>
+                  <th class="py-3 pr-3 text-right">Total Belanja</th>
+                  <th class="py-3 pr-3 text-center">Poin Undian</th>
+                  <th class="py-3 pr-3 text-center">Sisa Poin Hadiah</th>
+                  <th class="py-3 text-right">Aksi Cepat</th>
+                </tr>
+              </thead>
+              <tbody id="lbTableBody" class="divide-y divide-stone-100">
+                <tr><td colspan="8" class="py-8 text-center text-stone-400 text-xs">Memuat data peringkat...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </div>
   </main>
 
@@ -486,8 +591,34 @@
     let parsedKonsumenRows = [];
     let parsedTrxRows = [];
 
+    // State Leaderboard
+    let leaderboardRawList = [];
+    let leaderboardActiveCategory = 'belanja';
+    let leaderboardSortedCurrent = [];
+
     function formatRupiah(angka) {
       return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+    }
+
+    // --- HELPER AMBIL SEMUA BARIS SUPABASE (ANTI LIMIT 1000 BARIS) ---
+    async function fetchAllRows(tableName, selectCols = '*', filterCol = null, filterVal = null) {
+      let allData = [];
+      let from = 0;
+      const pageSize = 1000;
+
+      while (true) {
+        let query = db.from(tableName).select(selectCols).range(from, from + pageSize - 1);
+        if (filterCol && filterVal !== null) {
+          query = query.eq(filterCol, filterVal);
+        }
+        const { data, error } = await query;
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        allData = allData.concat(data);
+        if (data.length < pageSize) break;
+        from += pageSize;
+      }
+      return allData;
     }
 
     // --- AUTH ---
@@ -541,13 +672,14 @@
 
     // --- TABS ---
     function switchTab(tab) {
-      const tabs = ['Manual', 'Redemp', 'TambahKonsumen', 'ExcelTrx', 'ExcelKonsumen'];
+      const tabs = ['Manual', 'Redemp', 'TambahKonsumen', 'ExcelTrx', 'ExcelKonsumen', 'Leaderboard'];
       const mapKey = {
         manual: 'Manual',
         redemp: 'Redemp',
         tambahKonsumen: 'TambahKonsumen',
         excelTrx: 'ExcelTrx',
-        excelKonsumen: 'ExcelKonsumen'
+        excelKonsumen: 'ExcelKonsumen',
+        leaderboard: 'Leaderboard'
       };
       const activeKey = mapKey[tab];
 
@@ -564,6 +696,10 @@
             : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 cursor-pointer transition';
         }
       });
+
+      if (activeKey === 'Leaderboard' && leaderboardRawList.length === 0) {
+        muatLeaderboard();
+      }
     }
 
     // --- AUTOCOMPLETE PENCARIAN MEMBER ---
@@ -800,6 +936,12 @@
       pilihMemberRedemp(memberTerpilih);
     }
 
+    function bukaRedempDariLeaderboard(memberCard, namaLengkap, telepon) {
+      switchTab('redemp');
+      document.getElementById('cariMemberRedempInput').value = memberCard;
+      pilihMemberRedemp({ member_card: memberCard, nama_lengkap: namaLengkap, telepon: telepon });
+    }
+
     async function muatKatalogHadiahAdmin() {
       const { data, error } = await db
         .from('hadiah')
@@ -877,7 +1019,7 @@
         const { sisaPoinHadiah, redempList } = await muatPoinMemberAdmin(member.member_card);
         saldoPoinHadiahRedemp = sisaPoinHadiah;
         saldoPoinHadiah = sisaPoinHadiah;
-        
+
         document.getElementById('redempNama').textContent = member.nama_lengkap;
         document.getElementById('redempCardNo').textContent = `No. Kartu: ${member.member_card} • HP: ${member.telepon || '-'}`;
         document.getElementById('redempSaldoPoin').textContent = Number(sisaPoinHadiah).toLocaleString('id-ID');
@@ -1045,6 +1187,9 @@
       await pilihMemberRedemp(memberRedempTerpilih);
       if (memberTerpilih && memberTerpilih.member_card === memberRedempTerpilih.member_card) {
         await muatPoinMemberAdmin(memberTerpilih.member_card);
+      }
+      if (leaderboardRawList.length > 0) {
+        muatLeaderboard();
       }
     }
 
@@ -1248,6 +1393,253 @@
         log.classList.add('bg-emerald-50', 'text-emerald-800');
         log.textContent = `Selesai! ${parsedTrxRows.length} baris transaksi diproses (struk duplikat otomatis dilewati & poin dihitung otomatis).`;
       }
+    }
+
+    // --- TAB 6: LEADERBOARD PERINGKAT KONSUMEN ---
+    async function muatLeaderboard() {
+      const btn = document.getElementById('btnRefreshLb');
+      const tbody = document.getElementById('lbTableBody');
+      btn.disabled = true;
+      btn.textContent = 'Menghitung...';
+      tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-stone-400 text-xs">Mengumpulkan & menghitung seluruh data transaksi...</td></tr>`;
+
+      try {
+        const [konsumenList, trxList, redempList] = await Promise.all([
+          fetchAllRows('konsumen', 'member_card, nama_lengkap, telepon'),
+          fetchAllRows('transaksi', 'member_card, nama_konsumen, jumlah_harga, undian_poin, poin_hadiah', 'status', 'Approved'),
+          fetchAllRows('redemp', 'member_card, redemp_poin')
+        ]);
+
+        const profilMap = new Map();
+        konsumenList.forEach((k) => {
+          profilMap.set(k.member_card, {
+            nama_lengkap: k.nama_lengkap,
+            telepon: k.telepon || '-'
+          });
+        });
+
+        const redempMap = new Map();
+        redempList.forEach((r) => {
+          const card = r.member_card;
+          if (!card) return;
+          redempMap.set(card, (redempMap.get(card) || 0) + Number(r.redemp_poin || 0));
+        });
+
+        const aggMap = new Map();
+        trxList.forEach((t) => {
+          const card = t.member_card;
+          if (!card) return;
+          if (!aggMap.has(card)) {
+            const profil = profilMap.get(card);
+            aggMap.set(card, {
+              member_card: card,
+              nama_lengkap: profil ? profil.nama_lengkap : (t.nama_konsumen || 'MEMBER ASGAR'),
+              telepon: profil ? profil.telepon : '-',
+              jumlah_struk: 0,
+              total_belanja: 0,
+              total_undian: 0,
+              total_hadiah_dapat: 0,
+              total_redemp: redempMap.get(card) || 0,
+              sisa_poin_hadiah: 0
+            });
+          }
+          const entry = aggMap.get(card);
+          entry.jumlah_struk += 1;
+          entry.total_belanja += Number(t.jumlah_harga || 0);
+          entry.total_undian += Number(t.undian_poin || 0);
+          entry.total_hadiah_dapat += Number(t.poin_hadiah || 0);
+        });
+
+        let totalOmzetGlobal = 0;
+        let totalUndianGlobal = 0;
+        let totalSisaHadiahGlobal = 0;
+
+        leaderboardRawList = Array.from(aggMap.values()).map((item) => {
+          item.sisa_poin_hadiah = Math.max(0, item.total_hadiah_dapat - item.total_redemp);
+          totalOmzetGlobal += item.total_belanja;
+          totalUndianGlobal += item.total_undian;
+          totalSisaHadiahGlobal += item.sisa_poin_hadiah;
+          return item;
+        });
+
+        document.getElementById('lbStatMember').textContent = leaderboardRawList.length.toLocaleString('id-ID');
+        document.getElementById('lbStatOmzet').textContent = formatRupiah(totalOmzetGlobal);
+        document.getElementById('lbStatUndian').textContent = totalUndianGlobal.toLocaleString('id-ID');
+        document.getElementById('lbStatSisaHadiah').textContent = totalSisaHadiahGlobal.toLocaleString('id-ID');
+
+        renderLeaderboard();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-red-600 text-xs font-bold">Gagal memuat leaderboard: ${err.message}</td></tr>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '↻ Refresh Data';
+      }
+    }
+
+    function setKategoriLeaderboard(kategori) {
+      leaderboardActiveCategory = kategori;
+      const mapBtn = {
+        belanja: 'lbCatBelanja',
+        hadiah: 'lbCatHadiah',
+        struk: 'lbCatStruk'
+      };
+
+      Object.keys(mapBtn).forEach((k) => {
+        const el = document.getElementById(mapBtn[k]);
+        if (k === kategori) {
+          el.className = 'px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-[#991B1B] text-white shadow-sm cursor-pointer transition';
+        } else {
+          el.className = 'px-4 py-2.5 rounded-2xl text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 cursor-pointer transition';
+        }
+      });
+
+      renderLeaderboard();
+    }
+
+    function renderLeaderboard() {
+      const titleEl = document.getElementById('lbTableTitle');
+      const captionEl = document.getElementById('lbSubCaption');
+      const podiumGrid = document.getElementById('lbPodiumGrid');
+      const tbody = document.getElementById('lbTableBody');
+
+      const sorted = [...leaderboardRawList];
+
+      if (leaderboardActiveCategory === 'belanja') {
+        sorted.sort((a, b) => (b.total_belanja - a.total_belanja) || (b.total_undian - a.total_undian));
+        titleEl.textContent = 'Peringkat Top Belanja & Poin Undian';
+        captionEl.textContent = 'Diurutkan berdasarkan total belanja (Rp) & akumulasi tiket undian tertinggi';
+      } else if (leaderboardActiveCategory === 'hadiah') {
+        sorted.sort((a, b) => (b.sisa_poin_hadiah - a.sisa_poin_hadiah) || (b.total_belanja - a.total_belanja));
+        titleEl.textContent = 'Peringkat Top Sisa Poin Hadiah (Belum Ditukar)';
+        captionEl.textContent = 'Member dengan saldo poin hadiah siap tukar terbanyak';
+      } else {
+        sorted.sort((a, b) => (b.jumlah_struk - a.jumlah_struk) || (b.total_belanja - a.total_belanja));
+        titleEl.textContent = 'Peringkat Top Frekuensi Kunjungan (Jumlah Struk)';
+        captionEl.textContent = 'Member paling sering melakukan transaksi belanja';
+      }
+
+      leaderboardSortedCurrent = sorted;
+
+      // Render Podium Top 3
+      podiumGrid.innerHTML = '';
+      const medals = [
+        { rank: '🥇 JUARA 1', bg: 'from-amber-50 via-yellow-50 to-amber-100/80', border: 'border-amber-400', badge: 'bg-amber-500 text-stone-950' },
+        { rank: '🥈 JUARA 2', bg: 'from-stone-50 via-slate-50 to-stone-100', border: 'border-stone-300', badge: 'bg-stone-700 text-white' },
+        { rank: '🥉 JUARA 3', bg: 'from-orange-50/70 via-amber-50/40 to-orange-100/50', border: 'border-orange-300', badge: 'bg-orange-700 text-white' }
+      ];
+
+      sorted.slice(0, 3).forEach((m, idx) => {
+        const style = medals[idx];
+        let metricUtama = '';
+        let metricSub = '';
+
+        if (leaderboardActiveCategory === 'belanja') {
+          metricUtama = formatRupiah(m.total_belanja);
+          metricSub = `${m.total_undian.toLocaleString('id-ID')} Poin Undian • ${m.jumlah_struk} struk`;
+        } else if (leaderboardActiveCategory === 'hadiah') {
+          metricUtama = `${m.sisa_poin_hadiah.toLocaleString('id-ID')} Poin Hadiah`;
+          metricSub = `Didapat: ${m.total_hadiah_dapat} • Ditukar: ${m.total_redemp}`;
+        } else {
+          metricUtama = `${m.jumlah_struk.toLocaleString('id-ID')} Struk Belanja`;
+          metricSub = `Total Belanja: ${formatRupiah(m.total_belanja)}`;
+        }
+
+        const card = document.createElement('div');
+        card.className = `rounded-3xl p-5 bg-gradient-to-br ${style.bg} border-2 ${style.border} shadow-sm flex flex-col justify-between space-y-3`;
+        card.innerHTML = `
+          <div class="flex justify-between items-start gap-2">
+            <span class="text-[11px] font-extrabold px-3 py-1 rounded-full ${style.badge}">${style.rank}</span>
+            <span class="font-mono text-xs font-bold text-stone-600">${m.member_card}</span>
+          </div>
+          <div>
+            <h4 class="text-base sm:text-lg font-extrabold text-stone-900 line-clamp-1">${m.nama_lengkap}</h4>
+            <p class="text-xs text-stone-500">HP: ${m.telepon}</p>
+          </div>
+          <div class="pt-2 border-t border-black/5">
+            <p class="text-xl font-extrabold text-[#991B1B]">${metricUtama}</p>
+            <p class="text-[11px] font-semibold text-stone-600 mt-0.5">${metricSub}</p>
+          </div>
+        `;
+        podiumGrid.appendChild(card);
+      });
+
+      // Render Tabel Peringkat
+      const limitVal = document.getElementById('lbLimitSelect').value;
+      const listToShow = limitVal === 'ALL' ? sorted : sorted.slice(0, Number(limitVal));
+
+      tbody.innerHTML = '';
+      if (listToShow.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-stone-400 text-xs">Belum ada data transaksi berstatus Approved.</td></tr>`;
+        return;
+      }
+
+      listToShow.forEach((m, index) => {
+        const rankNum = index + 1;
+        const safeNama = m.nama_lengkap.replace(/'/g, "\\'");
+        const safeTelp = String(m.telepon || '-').replace(/'/g, "\\'");
+
+        const tr = document.createElement('tr');
+        tr.className = rankNum <= 3 ? 'bg-amber-50/30 hover:bg-amber-50/70 transition' : 'hover:bg-stone-50 transition';
+        tr.innerHTML = `
+          <td class="py-3 pr-3 font-extrabold text-stone-700">#${rankNum}</td>
+          <td class="py-3 pr-3">
+            <p class="font-extrabold text-stone-900">${m.nama_lengkap}</p>
+            <p class="font-mono text-[11px] text-[#991B1B] font-semibold">${m.member_card}</p>
+          </td>
+          <td class="py-3 pr-3 text-xs text-stone-600">${m.telepon}</td>
+          <td class="py-3 pr-3 text-center font-bold ${leaderboardActiveCategory === 'struk' ? 'text-[#991B1B] text-sm' : 'text-stone-700'}">
+            ${m.jumlah_struk}x
+          </td>
+          <td class="py-3 pr-3 text-right font-bold ${leaderboardActiveCategory === 'belanja' ? 'text-stone-900' : 'text-stone-600'}">
+            ${formatRupiah(m.total_belanja)}
+          </td>
+          <td class="py-3 pr-3 text-center">
+            <span class="inline-block bg-amber-100 text-amber-900 text-xs font-extrabold px-2.5 py-0.5 rounded-full">
+              ${m.total_undian.toLocaleString('id-ID')}
+            </span>
+          </td>
+          <td class="py-3 pr-3 text-center">
+            <span class="inline-block ${m.sisa_poin_hadiah > 0 ? 'bg-red-100 text-[#991B1B]' : 'bg-stone-100 text-stone-400'} text-xs font-extrabold px-2.5 py-0.5 rounded-full">
+              ${m.sisa_poin_hadiah.toLocaleString('id-ID')} Poin
+            </span>
+          </td>
+          <td class="py-3 text-right">
+            ${
+              m.sisa_poin_hadiah > 0
+                ? `<button type="button" onclick="bukaRedempDariLeaderboard('${m.member_card}', '${safeNama}', '${safeTelp}')" class="bg-amber-500 hover:bg-amber-600 text-stone-950 font-extrabold px-3 py-1.5 rounded-lg text-[11px] cursor-pointer transition">
+                    🎁 Redemp
+                  </button>`
+                : `<span class="text-[11px] text-stone-300">-</span>`
+            }
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function exportLeaderboardExcel() {
+      if (!leaderboardSortedCurrent.length) {
+        alert('Tidak ada data leaderboard untuk diunduh.');
+        return;
+      }
+
+      const dataExport = leaderboardSortedCurrent.map((m, idx) => ({
+        Peringkat: idx + 1,
+        Member_Card: m.member_card,
+        Nama_Lengkap: m.nama_lengkap,
+        Telepon: m.telepon,
+        Jumlah_Struk: m.jumlah_struk,
+        Total_Belanja: m.total_belanja,
+        Total_Poin_Undian: m.total_undian,
+        Poin_Hadiah_Didapat: m.total_hadiah_dapat,
+        Poin_Sudah_Ditukar: m.total_redemp,
+        Sisa_Poin_Hadiah: m.sisa_poin_hadiah
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(dataExport);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Leaderboard_ASGAR');
+      XLSX.writeFile(wb, `Leaderboard_ASGAR_${leaderboardActiveCategory.toUpperCase()}.xlsx`);
     }
   </script>
 </body>
