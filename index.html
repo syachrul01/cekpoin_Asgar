@@ -34,7 +34,7 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-8 sm:py-10 space-y-8">
     <!-- Hero & Search Card -->
-    <div class="bg-white rounded-3xl shadow-[0_8px_30px_rgb(127,29,29,0.06)] p-6 sm:p-8 border border-amber-900/10 relative overflow-hidden">
+    <div id="searchCard" class="bg-white rounded-3xl shadow-[0_8px_30px_rgb(127,29,29,0.06)] p-6 sm:p-8 border border-amber-900/10 relative overflow-hidden">
       <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-400 via-red-700 to-amber-400"></div>
 
       <div class="flex flex-col items-center text-center mb-6">
@@ -50,6 +50,7 @@
           type="text"
           id="keyword"
           required
+          autocomplete="off"
           placeholder="Contoh: 880055960531 atau Nama Member..."
           class="flex-1 px-4 py-3.5 rounded-2xl bg-stone-50 border border-stone-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-red-700 text-sm transition"
         />
@@ -68,6 +69,21 @@
 
     <!-- Hasil Poin Member -->
     <div id="hasilBox" class="hidden space-y-5">
+      <!-- Bar Indikator Auto-Reset Idle Timer -->
+      <div class="bg-amber-50 border border-amber-300/80 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 shadow-sm">
+        <div class="flex items-center gap-2 text-xs text-amber-950 font-semibold">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+          <span>Layar otomatis kembali ke menu awal dalam <b id="idleCountdownText" class="text-[#991B1B] font-extrabold">45</b> detik jika tidak ada aktivitas.</span>
+        </div>
+        <button
+          type="button"
+          onclick="resetKeTampilanUtama()"
+          class="bg-[#991B1B] hover:bg-[#7F1D1D] text-white text-xs font-bold px-4 py-1.5 rounded-xl transition cursor-pointer w-fit"
+        >
+          Selesai & Tutup Data
+        </button>
+      </div>
+
       <!-- Kartu Identitas & Ringkasan Poin -->
       <div class="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-6 sm:p-8 border border-stone-200/80">
         <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 pb-5 border-b border-stone-100">
@@ -76,8 +92,8 @@
             <h3 id="resNama" class="text-xl sm:text-2xl font-extrabold text-stone-900 mt-0.5">-</h3>
           </div>
           <div class="sm:text-right bg-amber-50/70 border border-amber-200/80 px-4 py-2 rounded-2xl">
-            <span class="text-[10px] uppercase tracking-widest text-amber-800 font-bold block">No. Kartu Member</span>
-            <p id="resCard" class="text-base font-mono font-extrabold text-[#991B1B]">-</p>
+            <span class="text-[10px] uppercase tracking-widest text-amber-800 font-bold block">No. Kartu Member (Disensor)</span>
+            <p id="resCard" class="text-base font-mono font-extrabold text-[#991B1B] tracking-wider">-</p>
           </div>
         </div>
 
@@ -183,7 +199,67 @@
     const SUPABASE_KEY = 'sb_publishable_QIuHeQ6B-mDCE5fONAldQQ_7GPQ3y75';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Mapping gambar hadiah di folder assets/ GitHub
+    // --- PENGATURAN BATAS WAKTU IDLE (DETIK) ---
+    const IDLE_LIMIT_SECONDS = 20;
+    let idleRemaining = IDLE_LIMIT_SECONDS;
+    let idleInterval = null;
+
+    function sensorNomorKartu(cardNumber) {
+      const str = String(cardNumber || '').trim();
+      if (str.length <= 6) {
+        return str.slice(0, 2) + '••••';
+      }
+      const awal = str.slice(0, 4);
+      const akhir = str.slice(-4);
+      const jumlahSensor = Math.max(4, str.length - 8);
+      return awal + '•'.repeat(jumlahSensor) + akhir;
+    }
+
+    function hentikanIdleTimer() {
+      if (idleInterval) {
+        clearInterval(idleInterval);
+        idleInterval = null;
+      }
+    }
+
+    function resetKeTampilanUtama() {
+      hentikanIdleTimer();
+      document.getElementById('hasilBox').classList.add('hidden');
+      document.getElementById('statusBox').classList.add('hidden');
+      document.getElementById('keyword').value = '';
+      document.getElementById('tabelRiwayat').innerHTML = '';
+      document.getElementById('tabelRiwayatRedemp').innerHTML = '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      muatKatalogHadiahPublik();
+    }
+
+    function mulaiIdleTimer() {
+      hentikanIdleTimer();
+      idleRemaining = IDLE_LIMIT_SECONDS;
+      const countdownEl = document.getElementById('idleCountdownText');
+      if (countdownEl) countdownEl.textContent = idleRemaining;
+
+      idleInterval = setInterval(() => {
+        idleRemaining -= 1;
+        if (countdownEl) countdownEl.textContent = Math.max(0, idleRemaining);
+        if (idleRemaining <= 0) {
+          resetKeTampilanUtama();
+        }
+      }, 1000);
+    }
+
+    function perpanjangWaktuIdle() {
+      if (!document.getElementById('hasilBox').classList.contains('hidden')) {
+        idleRemaining = IDLE_LIMIT_SECONDS;
+        const countdownEl = document.getElementById('idleCountdownText');
+        if (countdownEl) countdownEl.textContent = idleRemaining;
+      }
+    }
+
+    ['touchstart', 'touchmove', 'click', 'mousemove', 'keydown', 'scroll'].forEach((evtName) => {
+      window.addEventListener(evtName, perpanjangWaktuIdle, { passive: true });
+    });
+
     const GIFT_IMAGES = {
       'GIFT-101': 'assets/yoa-cuci.jpg',
       'GIFT-102': 'assets/yocoffee.jpg',
@@ -201,7 +277,6 @@
       return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
     }
 
-    // Muat Katalog Hadiah saat halaman dibuka
     async function muatKatalogHadiahPublik() {
       const { data, error } = await db
         .from('hadiah')
@@ -241,7 +316,6 @@
     }
     muatKatalogHadiahPublik();
 
-    // Cek Poin Member
     const formCekPoin = document.getElementById('formCekPoin');
     const statusBox = document.getElementById('statusBox');
     const hasilBox = document.getElementById('hasilBox');
@@ -262,6 +336,7 @@
       const keyword = document.getElementById('keyword').value.trim();
       if (!keyword) return;
 
+      hentikanIdleTimer();
       hasilBox.classList.add('hidden');
       tampilkanStatus('Mencari data member & menghitung sisa poin...', 'info');
 
@@ -278,12 +353,17 @@
 
       if (!members || members.length === 0) {
         tampilkanStatus('Data member tidak ditemukan. Pastikan Nomor Kartu, Nama, atau No. HP sudah benar.', 'error');
+        setTimeout(() => {
+          if (hasilBox.classList.contains('hidden')) {
+            statusBox.classList.add('hidden');
+            document.getElementById('keyword').value = '';
+          }
+        }, 5000);
         return;
       }
 
       const member = members[0];
 
-      // Ambil transaksi & riwayat redemp secara paralel
       const [trxRes, redempRes] = await Promise.all([
         db.from('transaksi').select('*').eq('member_card', member.member_card).eq('status', 'Approved'),
         db.from('redemp').select('*').eq('member_card', member.member_card)
@@ -331,7 +411,6 @@
         });
       }
 
-      // Hitung total poin yang sudah ditukar (redemp)
       let totalRedemp = 0;
       const tbodyRedemp = document.getElementById('tabelRiwayatRedemp');
       tbodyRedemp.innerHTML = '';
@@ -359,7 +438,7 @@
       const sisaPoinHadiah = Math.max(0, totalHadiahDidapat - totalRedemp);
 
       document.getElementById('resNama').textContent = member.nama_lengkap;
-      document.getElementById('resCard').textContent = member.member_card;
+      document.getElementById('resCard').textContent = sensorNomorKartu(member.member_card);
       document.getElementById('resPoinUndian').textContent = totalUndian.toLocaleString('id-ID');
       document.getElementById('resPoinHadiah').textContent = sisaPoinHadiah.toLocaleString('id-ID');
       document.getElementById('resDetailPoinHadiah').textContent = `Total diperoleh: ${totalHadiahDidapat} • Sudah ditukar: ${totalRedemp}`;
@@ -368,6 +447,8 @@
 
       statusBox.classList.add('hidden');
       hasilBox.classList.remove('hidden');
+
+      mulaiIdleTimer();
     });
   </script>
 </body>
