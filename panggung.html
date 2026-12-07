@@ -141,7 +141,7 @@
           SIAP MENGUNDI TIKET VIRTUAL
         </div>
 
-        <!-- Nomor Tiket Virtual (Selalu 1 Baris Rapi) -->
+        <!-- Nomor Tiket Virtual -->
         <div class="max-w-3xl mx-auto bg-stone-950 border-2 border-amber-400/80 rounded-3xl py-4 sm:py-5 px-4 sm:px-6 shadow-inner overflow-hidden">
           <span class="text-[10px] sm:text-xs uppercase tracking-[0.25em] text-stone-400 font-bold block mb-1">Nomor Kupon Virtual</span>
           <p id="stageNomorTiket" class="font-mono text-xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-amber-400 tracking-wider whitespace-nowrap">
@@ -152,7 +152,7 @@
         <!-- Nama Pemenang -->
         <div class="pt-1">
           <p id="stageNamaPemenang" class="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-stone-900 tracking-tight uppercase leading-tight">
-            Siap di Undi
+            SIAP
           </p>
           <p id="stageSubDetail" class="hidden text-sm sm:text-lg font-bold text-stone-500 mt-2"></p>
         </div>
@@ -365,7 +365,6 @@
     function handleStageEvent(msg) {
       if (!msg || !msg.type || msg.type === 'REQUEST_SYNC') return;
 
-      // Cegah eksekusi ganda dari 3 jalur sinkronisasi berbeda
       if (msg.eventId && msg.eventId === lastProcessedEventId) return;
       if (msg.eventId) lastProcessedEventId = msg.eventId;
 
@@ -390,7 +389,7 @@
         badgeEl.className = 'inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-stone-900 text-amber-300 text-xs sm:text-sm font-extrabold uppercase tracking-[0.2em]';
         badgeEl.textContent = 'SIAP MENGUNDI TIKET VIRTUAL';
         tiketEl.textContent = '•••• •••• •••• - •••';
-        namaEl.textContent = 'SIAP DIUNDI';
+        namaEl.textContent = 'SIAP';
       }
 
       if (msg.type === 'START_ROLL') {
@@ -415,7 +414,7 @@
           const rnd = currentSamplePool[Math.floor(Math.random() * currentSamplePool.length)];
           tiketEl.textContent = rnd.nomor_tiket;
           namaEl.textContent = rnd.nama_lengkap;
-          detailEl.textContent = `No. Kartu Member: ${sensorKartu(rnd.member_card)}`;
+          detailEl.textContent = `No. Kartu: ${sensorKartu(rnd.member_card)}`;
           tickCount++;
           if (tickCount % 2 === 0) playTickSound();
         }, 55);
@@ -483,7 +482,7 @@
         tiketEl.textContent = msg.winner.nomor_tiket;
         namaEl.textContent = msg.winner.nama_lengkap;
         detailEl.classList.remove('hidden');
-        detailEl.textContent = `No. Kartu: ${sensorKartu(msg.winner.member_card)};
+        detailEl.textContent = `No. Kartu: ${sensorKartu(msg.winner.member_card)}`;
       }
 
       if (msg.type === 'SAH_PEMENANG' && msg.winner) {
@@ -509,7 +508,7 @@
       }
     }
 
-    // JALUR 1: BroadcastChannel (0ms untuk 1 Laptop + HDMI)
+    // JALUR 1: BroadcastChannel
     const bc = new BroadcastChannel('asgar_lucky_draw_channel');
     bc.onmessage = (event) => handleStageEvent(event.data);
 
@@ -522,7 +521,7 @@
       }
     });
 
-    // JALUR 3: Supabase Realtime Broadcast + Postgres Changes pada status_panggung
+    // JALUR 3: Supabase Realtime Broadcast + Postgres Changes
     const rtChannel = db.channel('asgar-lucky-draw-rt');
     rtChannel
       .on('broadcast', { event: 'stage_cmd' }, ({ payload }) => {
@@ -535,7 +534,6 @@
       })
       .subscribe();
 
-    // Sinkronisasi awal & cadangan anti-putus tiap 900ms dari database
     async function tarikStatusPanggungDB() {
       const { data } = await db
         .from('status_panggung')
