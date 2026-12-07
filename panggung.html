@@ -152,7 +152,7 @@
         <!-- Nama Pemenang -->
         <div class="pt-1">
           <p id="stageNamaPemenang" class="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-stone-900 tracking-tight uppercase leading-tight">
-            SIAP DIUNDI
+            Siap di Undi
           </p>
           <p id="stageSubDetail" class="hidden text-sm sm:text-lg font-bold text-stone-500 mt-2"></p>
         </div>
@@ -478,12 +478,12 @@
         tembakConfetti(isGrand);
 
         badgeEl.className = 'inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-amber-500 text-stone-950 text-xs sm:text-sm font-black uppercase tracking-[0.2em]';
-        badgeEl.textContent = isGrand ? '👑 KANDIDAT PEMENANG GRAND PRIZE! 👑' : '✨ KANDIDAT PEMENANG TERPILIH ✨';
+        badgeEl.textContent = isGrand ? '👑 PEMENANG GRAND PRIZE! 👑' : '✨ PEMENANG TERPILIH ✨';
 
         tiketEl.textContent = msg.winner.nomor_tiket;
         namaEl.textContent = msg.winner.nama_lengkap;
         detailEl.classList.remove('hidden');
-        detailEl.textContent = `No. Kartu: ${sensorKartu(msg.winner.member_card)} • Peluang: ${msg.winner.total_tiket_member} dari ${Number(msg.totalTiket || 0).toLocaleString('id-ID')} tiket`;
+        detailEl.textContent = `No. Kartu: ${sensorKartu(msg.winner.member_card)};
       }
 
       if (msg.type === 'SAH_PEMENANG' && msg.winner) {
