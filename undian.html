@@ -141,7 +141,6 @@
 
           <!-- Tombol Mulai & Tahapan Stop -->
           <div class="flex flex-wrap justify-center gap-3">
-            <!-- Tombol Start -->
             <button
               type="button"
               id="btnMulaiAcak"
@@ -151,7 +150,6 @@
               🎲 Mulai Acak di Layar HDMI
             </button>
 
-            <!-- Tombol Stop Mode Reguler (1x Klik) -->
             <button
               type="button"
               id="btnStopReguler"
@@ -161,7 +159,6 @@
               ⏹ STOP &amp; BUKA PEMENANG
             </button>
 
-            <!-- Tombol Bertahap Mode Grand Prize (3x Klik) -->
             <button
               type="button"
               id="btnGrandStep1"
@@ -217,7 +214,7 @@
         </div>
       </div>
 
-      <!-- KELOLA DAFTAR HADIAH UNDIAN (TABEL hadiah_undian) -->
+      <!-- KELOLA DAFTAR HADIAH UNDIAN -->
       <div class="bg-white rounded-3xl shadow-sm p-6 sm:p-8 border border-stone-200/80 space-y-5">
         <div class="border-b border-stone-100 pb-4">
           <span class="text-[11px] uppercase tracking-widest text-amber-700 font-bold">Master Data Hadiah</span>
@@ -225,7 +222,6 @@
           <p class="text-xs text-stone-500">Pilih kategori <b>Reguler</b> (hadiah biasa) atau <b>Grand Prize</b> (hadiah utama dengan animasi bertahap 3x klik).</p>
         </div>
 
-        <!-- Form Tambah Hadiah Undian -->
         <form id="formTambahHadiahUndian" class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-stone-50 p-4 rounded-2xl border border-stone-200/80">
           <div class="sm:col-span-4">
             <label class="block text-[11px] font-bold text-stone-600 mb-1">Nama Hadiah *</label>
@@ -257,7 +253,6 @@
           </div>
         </form>
 
-        <!-- Tabel Daftar Hadiah Undian -->
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
@@ -276,7 +271,7 @@
         </div>
       </div>
 
-      <!-- DAFTAR PEMENANG SAH (BERITA ACARA) -->
+      <!-- DAFTAR PEMENANG SAH -->
       <div class="bg-white rounded-3xl shadow-sm p-6 sm:p-8 border border-stone-200/80 space-y-4">
         <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
           <div>
@@ -325,37 +320,43 @@
     let kandidatTerpilih = null;
     let lastBroadcastPayload = null;
 
-    // --- KONEKSI REAL-TIME KE PANGGUNG.HTML ---
+    // --- KONEKSI 3 JALUR REAL-TIME KE PANGGUNG.HTML ---
     const bc = new BroadcastChannel('asgar_lucky_draw_channel');
     const rtChannel = db.channel('asgar-lucky-draw-rt');
-    rtChannel
-      .on('broadcast', { event: 'stage_cmd' }, ({ payload }) => {
-        if (payload && payload.type === 'REQUEST_SYNC' && lastBroadcastPayload) {
-          kirimKePanggung(lastBroadcastPayload);
-        }
-      })
-      .subscribe();
-
-    bc.onmessage = (event) => {
-      if (event.data && event.data.type === 'REQUEST_SYNC' && lastBroadcastPayload) {
-        kirimKePanggung(lastBroadcastPayload);
-      }
-    };
+    rtChannel.subscribe();
 
     function kirimKePanggung(payload) {
-      lastBroadcastPayload = payload;
-      bc.postMessage(payload);
+      const enrichedPayload = {
+        ...payload,
+        eventId: Date.now() + '-' + Math.random().toString(36).slice(2, 7)
+      };
+      lastBroadcastPayload = enrichedPayload;
+
+      // Jalur 1: BroadcastChannel (0ms)
+      bc.postMessage(enrichedPayload);
+
+      // Jalur 2: localStorage
       try {
-        localStorage.setItem('asgar_stage_event', JSON.stringify({ ...payload, _ts: Date.now() }));
+        localStorage.setItem('asgar_stage_event', JSON.stringify(enrichedPayload));
       } catch (_) {}
-      rtChannel.send({ type: 'broadcast', event: 'stage_cmd', payload });
+
+      // Jalur 3a: Supabase Realtime Broadcast
+      rtChannel.send({ type: 'broadcast', event: 'stage_cmd', payload: enrichedPayload });
+
+      // Jalur 3b: Simpan state aktif ke tabel status_panggung (1 baris permanen)
+      db.from('status_panggung').upsert([{
+        id: 'LIVE',
+        payload: enrichedPayload,
+        updated_at: new Date().toISOString()
+      }]).then(() => {});
     }
 
     function bukaLayarPanggung() {
-      window.open('panggung.html', 'LayarPanggungASGAR', 'noopener');
-      setTimeout(() => {
-        if (lastBroadcastPayload) kirimKePanggung(lastBroadcastPayload);
-      }, 800);
+      // Tanpa 'noopener' agar berbagi memori lokal 0ms dengan tab panggung
+      window.open('panggung.html', 'LayarPanggungASGAR');
+      if (lastBroadcastPayload) {
+        setTimeout(() => kirimKePanggung(lastBroadcastPayload), 600);
+      }
     }
 
     function sensorKartu(card) {
@@ -609,7 +610,6 @@
         status: 'Active'
       }]);
 
-      // Fallback otomatis jika kolom kategori belum dijalankan di SQL
       if (error && String(error.message || '').includes('kategori')) {
         const retry = await db.from('hadiah_undian').insert([{
           id_hadiah_undian: idBaru,
@@ -663,7 +663,6 @@
       await muatSemuaDataUndian();
     }
 
-    // --- HELPER SEMBUNYIKAN SEMUA TOMBOL ROLL ---
     function sembunyikanSemuaTombolAksi() {
       ['btnMulaiAcak', 'btnStopReguler', 'btnGrandStep1', 'btnGrandStep2', 'btnGrandStep3'].forEach((id) => {
         document.getElementById(id).classList.add('hidden');
@@ -682,7 +681,6 @@
         return;
       }
 
-      // Kunci pemenang kriptografis sejak awal atau saat stop, namun simpan di variabel rahasia operator
       const finalIdx = getRandomCryptoIndex(kolamTiketVirtual.length);
       kandidatTerpilih = kolamTiketVirtual[finalIdx];
 
@@ -700,10 +698,16 @@
         document.getElementById('adminStageStatus').textContent = '🎲 SEDANG MENGACAK DI LAYAR HDMI...';
       }
 
+      // Kirim 30 sampel ringan untuk animasi di layar HDMI
       const samplePool = [];
-      const maxSample = Math.min(80, kolamTiketVirtual.length);
+      const maxSample = Math.min(30, kolamTiketVirtual.length);
       for (let i = 0; i < maxSample; i++) {
-        samplePool.push(kolamTiketVirtual[getRandomCryptoIndex(kolamTiketVirtual.length)]);
+        const s = kolamTiketVirtual[getRandomCryptoIndex(kolamTiketVirtual.length)];
+        samplePool.push({
+          nomor_tiket: s.nomor_tiket,
+          member_card: s.member_card,
+          nama_lengkap: s.nama_lengkap
+        });
       }
 
       kirimKePanggung({
@@ -725,7 +729,6 @@
       }, 55);
     }
 
-    // GRAND PRIZE KLIK 1: INISIAL NAMA & 4 DIGIT AWAL KARTU
     function bukaGrandStep1() {
       if (!kandidatTerpilih) return;
       const hadiahObj = getHadiahTerpilihObj();
@@ -754,7 +757,6 @@
       });
     }
 
-    // GRAND PRIZE KLIK 2: 3 HURUF AWAL & 4 DIGIT AKHIR KARTU
     function bukaGrandStep2() {
       if (!kandidatTerpilih) return;
       const hadiahObj = getHadiahTerpilihObj();
@@ -783,7 +785,6 @@
       });
     }
 
-    // STOP FINAL (UNTUK REGULER MAUPUN GRAND PRIZE KLIK 3)
     function stopAcakFinal() {
       if (intervalAnimasi) {
         clearInterval(intervalAnimasi);
@@ -866,7 +867,6 @@
       document.getElementById('btnMulaiAcak').classList.remove('hidden');
       document.getElementById('adminStageStatus').textContent = `✅ SAH SEBAGAI PEMENANG ${hadiahObj.nama_hadiah.toUpperCase()}`;
 
-      // Refresh data kolam & stok
       const [konsumenList, trxList, hadiahRes, pemenangRes] = await Promise.all([
         fetchAllRows('konsumen', 'member_card, nama_lengkap, telepon'),
         fetchAllRows('transaksi', 'member_card, undian_poin', 'status', 'Approved'),
