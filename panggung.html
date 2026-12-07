@@ -11,7 +11,6 @@
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
 
-    /* Lampu Panggung Blink-Blink */
     @keyframes bulbOdd {
       0%, 49% { background-color: #FBBF24; box-shadow: 0 0 14px 4px rgba(251, 191, 36, 0.9); transform: scale(1.12); }
       50%, 100% { background-color: #78350F; box-shadow: none; transform: scale(0.9); }
@@ -59,33 +58,33 @@
   </div>
 
   <!-- Header Panggung -->
-  <header class="relative z-10 max-w-7xl w-full mx-auto px-6 pt-5 pb-2 flex justify-between items-center gap-4">
-    <div class="flex items-center gap-4">
-      <div class="bg-white p-2 rounded-2xl shadow-xl">
-        <img src="assets/asgar-logo.webp" alt="Logo ASGAR" class="h-12 sm:h-14 w-auto object-contain" />
+  <header class="relative z-10 max-w-7xl w-full mx-auto px-5 pt-5 pb-2 flex justify-between items-center gap-3">
+    <div class="flex items-center gap-3.5 min-w-0">
+      <div class="bg-white p-2 rounded-2xl shadow-xl shrink-0">
+        <img src="assets/asgar-logo.webp" alt="Logo ASGAR" class="h-11 sm:h-14 w-auto object-contain" />
       </div>
-      <div>
-        <span class="text-xs sm:text-sm uppercase tracking-[0.25em] text-amber-300 font-extrabold block">
+      <div class="min-w-0">
+        <span class="text-[11px] sm:text-xs uppercase tracking-[0.22em] text-amber-300 font-extrabold block truncate">
           Program Apresiasi Konsumen Setia
         </span>
-        <h1 class="text-xl sm:text-3xl font-black tracking-tight text-white drop-shadow">
+        <h1 class="text-lg sm:text-2xl lg:text-3xl font-black tracking-tight text-white drop-shadow truncate">
           GRAND LUCKY DRAW ASGAR — YOGYA GARUT
         </h1>
       </div>
     </div>
 
-    <div class="flex items-center gap-2.5">
+    <div class="flex items-center gap-2 shrink-0">
       <button
         id="btnAudioToggle"
         onclick="aktifkanAudioPanggung()"
-        class="bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-200 text-xs font-extrabold px-3.5 py-2.5 rounded-2xl cursor-pointer transition"
+        class="bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-200 text-xs font-extrabold px-3.5 py-2.5 rounded-2xl cursor-pointer transition whitespace-nowrap"
       >
-        🔇 Klik Aktifkan Suara
+        🔇 Aktifkan Suara
       </button>
       <button
         onclick="toggleFullscreen()"
         title="Tekan F11 atau klik untuk layar penuh"
-        class="bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold px-4 py-2.5 rounded-2xl cursor-pointer transition"
+        class="bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold px-3.5 py-2.5 rounded-2xl cursor-pointer transition whitespace-nowrap"
       >
         ⛶ Fullscreen
       </button>
@@ -93,7 +92,7 @@
   </header>
 
   <!-- Konten Utama Panggung -->
-  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-6 py-3 flex flex-col justify-center gap-5">
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-5 py-3 flex flex-col justify-center gap-5">
 
     <!-- Kartu Hadiah yang Sedang Diundi -->
     <div id="hadiahBannerBox" class="max-w-4xl w-full mx-auto bg-black/40 backdrop-blur-md border-2 border-amber-400/50 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xl transition-all">
@@ -103,7 +102,7 @@
           src="assets/asgar-logo.webp"
           onerror="this.src='assets/asgar-logo.webp'"
           alt="Hadiah Undian"
-          class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover bg-white p-1 border-2 border-amber-400 shadow-md"
+          class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover bg-white p-1 border-2 border-amber-400 shadow-md shrink-0"
         />
         <div>
           <div class="flex flex-wrap items-center gap-2">
@@ -111,7 +110,7 @@
               Putaran #<span id="stagePutaran">1</span>
             </span>
             <span id="stageKategoriBadge" class="text-[10px] sm:text-xs uppercase tracking-wider font-black px-2.5 py-0.5 rounded-full bg-amber-400 text-stone-950">
-              HADIAH REGULER
+              ✨ HADIAH REGULER
             </span>
           </div>
           <h2 id="stageHadiahNama" class="text-xl sm:text-3xl font-black text-white tracking-tight mt-1">
@@ -137,25 +136,25 @@
       <!-- Bar Lampu Blink Atas -->
       <div id="bulbsTop" class="flex justify-around items-center pb-2.5 px-4"></div>
 
-      <div id="stageCard" class="rounded-[2rem] bg-gradient-to-b from-white via-[#FFFDF9] to-amber-50 text-stone-900 border-2 border-amber-300 p-7 sm:p-11 text-center space-y-5 transition-all">
+      <div id="stageCard" class="rounded-[2rem] bg-gradient-to-b from-white via-[#FFFDF9] to-amber-50 text-stone-900 border-2 border-amber-300 p-6 sm:p-11 text-center space-y-5 transition-all">
         <div class="inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-stone-900 text-amber-300 text-xs sm:text-sm font-extrabold uppercase tracking-[0.2em]" id="stageBadgeStatus">
           SIAP MENGUNDI TIKET VIRTUAL
         </div>
 
-        <!-- Nomor Tiket Virtual -->
-        <div class="max-w-3xl mx-auto bg-stone-950 border-2 border-amber-400/80 rounded-3xl py-4 sm:py-5 px-6 shadow-inner">
+        <!-- Nomor Tiket Virtual (Selalu 1 Baris Rapi) -->
+        <div class="max-w-3xl mx-auto bg-stone-950 border-2 border-amber-400/80 rounded-3xl py-4 sm:py-5 px-4 sm:px-6 shadow-inner overflow-hidden">
           <span class="text-[10px] sm:text-xs uppercase tracking-[0.25em] text-stone-400 font-bold block mb-1">Nomor Kupon Virtual</span>
-          <p id="stageNomorTiket" class="font-mono text-2xl sm:text-5xl md:text-6xl font-black text-amber-400 tracking-wider">
+          <p id="stageNomorTiket" class="font-mono text-xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-amber-400 tracking-wider whitespace-nowrap">
             •••• •••• •••• - •••
           </p>
         </div>
 
         <!-- Nama Pemenang -->
         <div class="pt-1">
-          <p id="stageNamaPemenang" class="text-3xl sm:text-5xl md:text-6xl font-black text-stone-900 tracking-tight uppercase leading-tight">
+          <p id="stageNamaPemenang" class="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-stone-900 tracking-tight uppercase leading-tight">
             SIAP DIUNDI
           </p>
-  
+          <p id="stageSubDetail" class="hidden text-sm sm:text-lg font-bold text-stone-500 mt-2"></p>
         </div>
 
         <!-- Banner Selebrasi -->
@@ -183,6 +182,7 @@
     let currentSamplePool = [];
     let audioCtx = null;
     let audioEnabled = false;
+    let lastProcessedEventId = null;
 
     // --- GENERATE LAMPU BLINK-BLINK ---
     function buatBarLampu(containerId, jumlah = 18) {
@@ -197,7 +197,7 @@
     buatBarLampu('bulbsTop', 18);
     buatBarLampu('bulbsBottom', 18);
 
-    // --- EFEK SUARA PANGGUNG (WEB AUDIO API) ---
+    // --- EFEK SUARA PANGGUNG ---
     function aktifkanAudioPanggung() {
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -207,8 +207,8 @@
       }
       audioEnabled = true;
       const btn = document.getElementById('btnAudioToggle');
-      btn.textContent = '🔊 Suara Panggung Aktif';
-      btn.className = 'bg-emerald-500/25 border border-emerald-400/60 text-emerald-200 text-xs font-extrabold px-3.5 py-2.5 rounded-2xl cursor-pointer transition';
+      btn.textContent = '🔊 Suara Aktif';
+      btn.className = 'bg-emerald-500/25 border border-emerald-400/60 text-emerald-200 text-xs font-extrabold px-3.5 py-2.5 rounded-2xl cursor-pointer transition whitespace-nowrap';
       playTone(523.25, 0.12, 'triangle', 0.12);
     }
 
@@ -237,14 +237,12 @@
     }
 
     function playSuspenseLockSound() {
-      // Suara hentakan dramatis saat inisial terkunci
       playTone(130.81, 0.35, 'sawtooth', 0.18, 0);
       playTone(392.00, 0.25, 'triangle', 0.16, 0.05);
       playTone(523.25, 0.35, 'triangle', 0.16, 0.15);
     }
 
     function playFanfareSound() {
-      // Fanfare kemenangan meriah
       const notes = [
         { f: 523.25, d: 0.14, t: 0.00 },
         { f: 659.25, d: 0.14, t: 0.12 },
@@ -256,7 +254,7 @@
       notes.forEach((n) => playTone(n.f, n.d, 'triangle', 0.22, n.t));
     }
 
-    // --- LEDAKAN CONFETTI MERIAH ---
+    // --- CONFETTI ---
     function tembakConfetti(isMega = false) {
       if (typeof confetti !== 'function') return;
       const colors = ['#FBBF24', '#DC2626', '#FFFFFF', '#10B981'];
@@ -298,7 +296,6 @@
       }
     }
 
-    // --- HELPER MASKING DINAMIS UNTUK GRAND PRIZE (INISIAL + HURUF BERPUTAR) ---
     const HURUF_ACAK = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     const ANGKA_ACAK = '0123456789';
 
@@ -315,11 +312,9 @@
       return words.map((w) => {
         if (w.length <= 1) return w;
         if (step === 1) {
-          // Tahap 1: Huruf pertama terkunci (Inisial), sisanya masih muter!
           const sisa = Math.min(w.length - 1, 5);
           return w[0] + randomChars(sisa, HURUF_ACAK);
         } else {
-          // Tahap 2: 3 huruf awal terkunci, sisanya masih muter!
           const buka = Math.min(3, Math.max(1, Math.ceil(w.length / 2)));
           const sisa = Math.max(1, w.length - buka);
           return w.slice(0, buka) + randomChars(sisa, HURUF_ACAK);
@@ -330,13 +325,10 @@
     function formatTiketGrandStep(nomorTiketAsli, step) {
       const parts = String(nomorTiketAsli || '').split('-');
       const card = parts[0] || '880000000000';
-      const kupon = parts[1] || '001';
 
       if (step === 1) {
-        // Tahap 1: 4 digit awal kartu terkunci, sisanya masih muter!
         return `${card.slice(0, 4)} ${randomChars(4, ANGKA_ACAK)} ${randomChars(4, ANGKA_ACAK)} - ${randomChars(3, ANGKA_ACAK)}`;
       } else {
-        // Tahap 2: 4 digit awal & 4 digit akhir kartu terkunci, nomor kupon 3 digit masih muter!
         return `${card.slice(0, 4)} •••• ${card.slice(-4)} - ${randomChars(3, ANGKA_ACAK)}`;
       }
     }
@@ -357,38 +349,25 @@
       const mode = payload.mode || (payload.hadiah && payload.hadiah.kategori) || 'Reguler';
       const isGrand = String(mode).toLowerCase().includes('grand');
       const katBadge = document.getElementById('stageKategoriBadge');
-      const pillsBox = document.getElementById('grandStepPills');
       const bannerBox = document.getElementById('hadiahBannerBox');
 
       if (isGrand) {
         katBadge.textContent = '👑 GRAND PRIZE (SPESIAL)';
         katBadge.className = 'text-[10px] sm:text-xs uppercase tracking-wider font-black px-3 py-0.5 rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-300 text-stone-950 shadow';
         bannerBox.className = 'max-w-4xl w-full mx-auto bg-gradient-to-r from-amber-950/80 via-black/60 to-amber-950/80 backdrop-blur-md border-2 border-amber-400 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xl transition-all';
-        pillsBox.classList.remove('hidden');
       } else {
         katBadge.textContent = '✨ HADIAH REGULER';
         katBadge.className = 'text-[10px] sm:text-xs uppercase tracking-wider font-black px-2.5 py-0.5 rounded-full bg-amber-400 text-stone-950';
         bannerBox.className = 'max-w-4xl w-full mx-auto bg-black/40 backdrop-blur-md border-2 border-amber-400/50 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xl transition-all';
-        pillsBox.classList.add('hidden');
       }
     }
 
-    function updateGrandPills(activeStep) {
-      [1, 2, 3].forEach((s) => {
-        const el = document.getElementById('pillStep' + s);
-        if (!el) return;
-        if (s < activeStep) {
-          el.className = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
-        } else if (s === activeStep) {
-          el.className = 'px-3 py-1 rounded-full bg-amber-400 text-stone-950 shadow animate-pulse';
-        } else {
-          el.className = 'px-3 py-1 rounded-full bg-stone-200 text-stone-500';
-        }
-      });
-    }
-
     function handleStageEvent(msg) {
-      if (!msg || !msg.type) return;
+      if (!msg || !msg.type || msg.type === 'REQUEST_SYNC') return;
+
+      // Cegah eksekusi ganda dari 3 jalur sinkronisasi berbeda
+      if (msg.eventId && msg.eventId === lastProcessedEventId) return;
+      if (msg.eventId) lastProcessedEventId = msg.eventId;
 
       const frameOuter = document.getElementById('stageFrameOuter');
       const stageCard = document.getElementById('stageCard');
@@ -405,13 +384,13 @@
         frameOuter.classList.remove('rolling-bulbs', 'winner-bulbs');
         stageCard.classList.remove('is-rolling', 'is-grand-suspense', 'is-winner');
         celebEl.classList.add('hidden');
-        updateGrandPills(0);
+        detailEl.classList.add('hidden');
+        detailEl.textContent = '';
 
         badgeEl.className = 'inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-stone-900 text-amber-300 text-xs sm:text-sm font-extrabold uppercase tracking-[0.2em]';
         badgeEl.textContent = 'SIAP MENGUNDI TIKET VIRTUAL';
         tiketEl.textContent = '•••• •••• •••• - •••';
         namaEl.textContent = 'SIAP DIUNDI';
-        detailEl.textContent = 'Pengacakan kriptografis adil dari seluruh poin undian member ASGAR';
       }
 
       if (msg.type === 'START_ROLL') {
@@ -421,7 +400,6 @@
         frameOuter.classList.add('rolling-bulbs');
         stageCard.classList.remove('is-winner', 'is-grand-suspense');
         stageCard.classList.add('is-rolling');
-        updateGrandPills(0);
 
         const isGrand = String(msg.mode || '').toLowerCase().includes('grand');
         badgeEl.className = 'inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-[#991B1B] text-white text-xs sm:text-sm font-extrabold uppercase tracking-[0.2em] animate-pulse';
@@ -431,6 +409,7 @@
           ? msg.samplePool
           : [{ nomor_tiket: '88005•••••••-001', nama_lengkap: 'MENGACAK PESERTA ASGAR...', member_card: '880050000000' }];
 
+        detailEl.classList.remove('hidden');
         let tickCount = 0;
         localRollInterval = setInterval(() => {
           const rnd = currentSamplePool[Math.floor(Math.random() * currentSamplePool.length)];
@@ -442,7 +421,6 @@
         }, 55);
       }
 
-      // GRAND PRIZE TAHAP 1: INISIAL NAMA & 4 DIGIT AWAL KARTU (SISANYA MASIH MUTER!)
       if (msg.type === 'GRAND_STEP_1' && msg.winner) {
         hentikanAnimasiLokal();
         playSuspenseLockSound();
@@ -450,10 +428,10 @@
         frameOuter.classList.add('rolling-bulbs');
         stageCard.classList.remove('is-rolling', 'is-winner');
         stageCard.classList.add('is-grand-suspense');
-        updateGrandPills(1);
 
         badgeEl.className = 'inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-amber-500 text-stone-950 text-xs sm:text-sm font-black uppercase tracking-[0.2em] animate-pulse';
-        badgeEl.textContent = '🔒 TAHAP 1: INISIAL NAMA & AWAL KARTU TERKUNCI!';
+        badgeEl.textContent = '🔒 INISIAL NAMA & AWAL KARTU TERKUNCI!';
+        detailEl.classList.remove('hidden');
         detailEl.textContent = 'Sisa huruf dan nomor kupon masih terus dikocok... Siapakah dia?!';
 
         let tickCount = 0;
@@ -465,7 +443,6 @@
         }, 65);
       }
 
-      // GRAND PRIZE TAHAP 2: 3 HURUF AWAL & 4 DIGIT AKHIR KARTU (KUPON MASIH MUTER!)
       if (msg.type === 'GRAND_STEP_2' && msg.winner) {
         hentikanAnimasiLokal();
         playSuspenseLockSound();
@@ -473,10 +450,10 @@
         frameOuter.classList.add('rolling-bulbs');
         stageCard.classList.remove('is-rolling', 'is-winner');
         stageCard.classList.add('is-grand-suspense');
-        updateGrandPills(2);
 
         badgeEl.className = 'inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-[#991B1B] text-amber-300 border border-amber-400 text-xs sm:text-sm font-black uppercase tracking-[0.2em] animate-pulse';
-        badgeEl.textContent = '⚡ TAHAP 2: PETUNJUK NAMA & KARTU TERBUKA! ⚡';
+        badgeEl.textContent = '⚡ PETUNJUK NAMA & KARTU TERBUKA! ⚡';
+        detailEl.classList.remove('hidden');
         detailEl.textContent = 'Nomor kupon terakhir masih berputar... Siap buka pemenang utama!';
 
         let tickCount = 0;
@@ -488,7 +465,6 @@
         }, 65);
       }
 
-      // STOP FINAL (REGULER MAUPUN GRAND PRIZE TAHAP 3)
       if (msg.type === 'STOP_ROLL' && msg.winner) {
         hentikanAnimasiLokal();
         const isGrand = String(msg.mode || '').toLowerCase().includes('grand');
@@ -497,7 +473,6 @@
         frameOuter.classList.add('winner-bulbs');
         stageCard.classList.remove('is-rolling', 'is-grand-suspense');
         celebEl.classList.add('hidden');
-        if (isGrand) updateGrandPills(3);
 
         playFanfareSound();
         tembakConfetti(isGrand);
@@ -507,10 +482,10 @@
 
         tiketEl.textContent = msg.winner.nomor_tiket;
         namaEl.textContent = msg.winner.nama_lengkap;
+        detailEl.classList.remove('hidden');
         detailEl.textContent = `No. Kartu: ${sensorKartu(msg.winner.member_card)} • Peluang: ${msg.winner.total_tiket_member} dari ${Number(msg.totalTiket || 0).toLocaleString('id-ID')} tiket`;
       }
 
-      // SAH PEMENANG
       if (msg.type === 'SAH_PEMENANG' && msg.winner) {
         hentikanAnimasiLokal();
         const isGrand = String(msg.mode || '').toLowerCase().includes('grand');
@@ -528,16 +503,17 @@
 
         tiketEl.textContent = msg.winner.nomor_tiket;
         namaEl.textContent = msg.winner.nama_lengkap;
+        detailEl.classList.remove('hidden');
         detailEl.textContent = `No. Kartu: ${sensorKartu(msg.winner.member_card)} • Selamat kepada pemenang!`;
         celebEl.classList.remove('hidden');
       }
     }
 
-    // 1. BroadcastChannel (0ms untuk 1 Laptop + HDMI)
+    // JALUR 1: BroadcastChannel (0ms untuk 1 Laptop + HDMI)
     const bc = new BroadcastChannel('asgar_lucky_draw_channel');
     bc.onmessage = (event) => handleStageEvent(event.data);
 
-    // 2. localStorage fallback
+    // JALUR 2: localStorage Event
     window.addEventListener('storage', (e) => {
       if (e.key === 'asgar_stage_event' && e.newValue) {
         try {
@@ -546,24 +522,34 @@
       }
     });
 
-    // 3. Supabase Realtime (Untuk 2 perangkat terpisah)
+    // JALUR 3: Supabase Realtime Broadcast + Postgres Changes pada status_panggung
     const rtChannel = db.channel('asgar-lucky-draw-rt');
     rtChannel
       .on('broadcast', { event: 'stage_cmd' }, ({ payload }) => {
         handleStageEvent(payload);
       })
-      .subscribe((status) => {
-        if (status === 'SUBSCRIBED') {
-          bc.postMessage({ type: 'REQUEST_SYNC' });
-          rtChannel.send({ type: 'broadcast', event: 'stage_cmd', payload: { type: 'REQUEST_SYNC' } });
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'status_panggung', filter: 'id=eq.LIVE' }, (change) => {
+        if (change.new && change.new.payload) {
+          handleStageEvent(change.new.payload);
         }
-      });
+      })
+      .subscribe();
 
-    try {
-      const savedState = localStorage.getItem('asgar_stage_event');
-      if (savedState) handleStageEvent(JSON.parse(savedState));
-    } catch (_) {}
-    bc.postMessage({ type: 'REQUEST_SYNC' });
+    // Sinkronisasi awal & cadangan anti-putus tiap 900ms dari database
+    async function tarikStatusPanggungDB() {
+      const { data } = await db
+        .from('status_panggung')
+        .select('payload')
+        .eq('id', 'LIVE')
+        .maybeSingle();
+
+      if (data && data.payload) {
+        handleStageEvent(data.payload);
+      }
+    }
+
+    tarikStatusPanggungDB();
+    setInterval(tarikStatusPanggungDB, 900);
   </script>
 </body>
 </html>
