@@ -235,8 +235,8 @@
     const ADMIN_ID = 'csogrt';
     const ADMIN_PASS = '654321';
 
-    let kolamTiketVirtual = []; // Array berisi objek tiket individual
-    let daftarPemenangSah = []; // Data dari tabel pemenang_undian
+    let kolamTiketVirtual = [];
+    let daftarPemenangSah = [];
     let intervalAnimasi = null;
     let kandidatTerpilih = null;
 
@@ -250,6 +250,27 @@
       const array = new Uint32Array(1);
       window.crypto.getRandomValues(array);
       return array[0] % max;
+    }
+
+    // --- HELPER AMBIL SEMUA BARIS SUPABASE (ANTI LIMIT 1000 BARIS) ---
+    async function fetchAllRows(tableName, selectCols = '*', filterCol = null, filterVal = null) {
+      let allData = [];
+      let from = 0;
+      const pageSize = 1000;
+
+      while (true) {
+        let query = db.from(tableName).select(selectCols).range(from, from + pageSize - 1);
+        if (filterCol && filterVal !== null) {
+          query = query.eq(filterCol, filterVal);
+        }
+        const { data, error } = await query;
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        allData = allData.concat(data);
+        if (data.length < pageSize) break;
+        from += pageSize;
+      }
+      return allData;
     }
 
     // --- AUTH ---
@@ -314,64 +335,68 @@
       btnRefresh.disabled = true;
       btnRefresh.textContent = 'Memuat Kolam...';
 
-      const [konsumenRes, trxRes, pemenangRes] = await Promise.all([
-        db.from('konsumen').select('member_card, nama_lengkap, telepon'),
-        db.from('transaksi').select('member_card, undian_poin').eq('status', 'Approved'),
-        db.from('pemenang_undian').select('*').order('putaran', { ascending: true })
-      ]);
+      try {
+        const [konsumenList, trxList, pemenangRes] = await Promise.all([
+          fetchAllRows('konsumen', 'member_card, nama_lengkap, telepon'),
+          fetchAllRows('transaksi', 'member_card, undian_poin', 'status', 'Approved'),
+          db.from('pemenang_undian').select('*').order('putaran', { ascending: true })
+        ]);
 
-      btnRefresh.disabled = false;
-      btnRefresh.textContent = '↻ Refresh Kolam Tiket';
+        if (pemenangRes.error) {
+          alert('Pastikan tabel pemenang_undian sudah dibuat di Supabase: ' + pemenangRes.error.message);
+          return;
+        }
 
-      if (pemenangRes.error) {
-        alert('Pastikan tabel pemenang_undian sudah dibuat di Supabase: ' + pemenangRes.error.message);
-        return;
+        const konsumenMap = new Map();
+        konsumenList.forEach((k) => konsumenMap.set(k.member_card, k));
+
+        daftarPemenangSah = pemenangRes.data || [];
+        const setSudahMenang = new Set(daftarPemenangSah.map((p) => p.member_card));
+
+        // Agregasi total undian_poin per member_card
+        const poinPerMember = new Map();
+        trxList.forEach((t) => {
+          const card = t.member_card;
+          if (!card || setSudahMenang.has(card)) return;
+          const poin = Number(t.undian_poin || 0);
+          if (poin > 0) {
+            poinPerMember.set(card, (poinPerMember.get(card) || 0) + poin);
+          }
+        });
+
+        // Ekspansi Tiket Virtual di memori
+        kolamTiketVirtual = [];
+        let jumlahMemberAktif = 0;
+
+        poinPerMember.forEach((totalPoin, card) => {
+          const profil = konsumenMap.get(card);
+          if (!profil || totalPoin <= 0) return;
+
+          jumlahMemberAktif += 1;
+          for (let i = 1; i <= totalPoin; i++) {
+            const nomorUrut = String(i).padStart(3, '0');
+            kolamTiketVirtual.push({
+              nomor_tiket: `${card}-${nomorUrut}`,
+              member_card: card,
+              nama_lengkap: profil.nama_lengkap,
+              telepon: profil.telepon || '-',
+              total_tiket_member: totalPoin
+            });
+          }
+        });
+
+        document.getElementById('statMemberAktif').textContent = jumlahMemberAktif.toLocaleString('id-ID');
+        document.getElementById('statTotalTiket').textContent = kolamTiketVirtual.length.toLocaleString('id-ID');
+        document.getElementById('statPemenangCount').textContent = daftarPemenangSah.length.toLocaleString('id-ID');
+        document.getElementById('labelPutaran').textContent = daftarPemenangSah.length + 1;
+
+        renderTabelPemenang();
+      } catch (err) {
+        alert('Gagal memuat data kolam undian: ' + err.message);
+      } finally {
+        btnRefresh.disabled = false;
+        btnRefresh.textContent = '↻ Refresh Kolam Tiket';
       }
-
-      const konsumenMap = new Map();
-      (konsumenRes.data || []).forEach((k) => konsumenMap.set(k.member_card, k));
-
-      daftarPemenangSah = pemenangRes.data || [];
-      const setSudahMenang = new Set(daftarPemenangSah.map((p) => p.member_card));
-
-      // Agregasi total undian_poin per member_card
-      const poinPerMember = new Map();
-      (trxRes.data || []).forEach((t) => {
-        const card = t.member_card;
-        if (!card || setSudahMenang.has(card)) return; // Eliminasi member yang sudah menang
-        const poin = Number(t.undian_poin || 0);
-        if (poin > 0) {
-          poinPerMember.set(card, (poinPerMember.get(card) || 0) + poin);
-        }
-      });
-
-      // Ekspansi Tiket Virtual di memori
-      kolamTiketVirtual = [];
-      let jumlahMemberAktif = 0;
-
-      poinPerMember.forEach((totalPoin, card) => {
-        const profil = konsumenMap.get(card);
-        if (!profil || totalPoin <= 0) return;
-
-        jumlahMemberAktif += 1;
-        for (let i = 1; i <= totalPoin; i++) {
-          const nomorUrut = String(i).padStart(3, '0');
-          kolamTiketVirtual.push({
-            nomor_tiket: `${card}-${nomorUrut}`,
-            member_card: card,
-            nama_lengkap: profil.nama_lengkap,
-            telepon: profil.telepon || '-',
-            total_tiket_member: totalPoin
-          });
-        }
-      });
-
-      document.getElementById('statMemberAktif').textContent = jumlahMemberAktif.toLocaleString('id-ID');
-      document.getElementById('statTotalTiket').textContent = kolamTiketVirtual.length.toLocaleString('id-ID');
-      document.getElementById('statPemenangCount').textContent = daftarPemenangSah.length.toLocaleString('id-ID');
-      document.getElementById('labelPutaran').textContent = daftarPemenangSah.length + 1;
-
-      renderTabelPemenang();
     }
 
     function renderTabelPemenang() {
@@ -427,7 +452,6 @@
       clearInterval(intervalAnimasi);
       intervalAnimasi = null;
 
-      // Penarikan final dengan Crypto Random
       const finalIdx = getRandomCryptoIndex(kolamTiketVirtual.length);
       kandidatTerpilih = kolamTiketVirtual[finalIdx];
 
@@ -482,7 +506,6 @@
       document.getElementById('btnMulaiAcak').classList.remove('hidden');
       document.getElementById('stageStatusLabel').textContent = `✅ SAH SEBAGAI PEMENANG ${hadiahDimenangkan.toUpperCase()}`;
 
-      // Refresh kolam tiket otomatis (menghapus sisa tiket pemenang ini)
       await muatDataUndian();
     }
 
