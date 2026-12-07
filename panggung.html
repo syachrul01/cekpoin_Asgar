@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Layar Panggung Lucky Draw ASGAR — Yogya Garut</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    @keyframes stagePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.35), 0 25px 60px -15px rgba(0, 0, 0, 0.6); }
+      50% { box-shadow: 0 0 55px 14px rgba(251, 191, 36, 0.45), 0 25px 60px -15px rgba(0, 0, 0, 0.6); }
+    }
+    @keyframes winnerBounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.025); }
+    }
+    .is-rolling { animation: stagePulse 0.9s infinite; }
+    .is-winner { animation: winnerBounce 1.4s infinite ease-in-out; }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-[#450A0A] via-[#7F1D1D] to-[#290606] min-h-screen text-white flex flex-col justify-between overflow-x-hidden select-none">
+
+  <!-- Dekorasi Cahaya Latar -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden">
+    <div class="absolute -top-32 -left-32 w-96 h-96 bg-amber-400/15 rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-32 -right-32 w-[32rem] h-[32rem] bg-amber-500/15 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- Header Panggung -->
+  <header class="relative z-10 max-w-7xl w-full mx-auto px-6 pt-6 pb-3 flex justify-between items-center">
+    <div class="flex items-center gap-4">
+      <div class="bg-white p-2 rounded-2xl shadow-xl">
+        <img src="assets/asgar-logo.webp" alt="Logo ASGAR" class="h-12 sm:h-14 w-auto object-contain" />
+      </div>
+      <div>
+        <span class="text-xs sm:text-sm uppercase tracking-[0.25em] text-amber-300 font-extrabold block">
+          Program Apresiasi Konsumen Setia
+        </span>
+        <h1 class="text-xl sm:text-3xl font-black tracking-tight text-white drop-shadow">
+          GRAND LUCKY DRAW ASGAR — YOGYA KOTA GARUT
+        </h1>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <div class="hidden md:flex items-center gap-2 bg-black/30 border border-amber-400/30 px-4 py-2 rounded-2xl text-xs font-bold text-amber-200">
+        <span id="connDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="connLabel">Terhubung Real-Time</span>
+      </div>
+      <button
+        onclick="toggleFullscreen()"
+        title="Tekan F11 atau klik untuk layar penuh"
+        class="bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold px-4 py-2.5 rounded-2xl cursor-pointer transition"
+      >
+        ⛶ Fullscreen
+      </button>
+    </div>
+  </header>
+
+  <!-- Konten Utama Panggung -->
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-6 py-4 flex flex-col justify-center gap-6">
+
+    <!-- Kartu Hadiah yang Sedang Diundi -->
+    <div class="max-w-4xl w-full mx-auto bg-black/35 backdrop-blur-md border border-amber-400/40 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xl">
+      <div class="flex items-center gap-4">
+        <img
+          id="stageHadiahImg"
+          src="assets/asgar-logo.webp"
+          onerror="this.src='assets/asgar-logo.webp'"
+          alt="Hadiah Undian"
+          class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover bg-white p-1 border-2 border-amber-400 shadow-md"
+        />
+        <div>
+          <span class="text-[11px] sm:text-xs uppercase tracking-[0.2em] text-amber-300 font-extrabold block">
+            Putaran #<span id="stagePutaran">1</span> &bull; Memperebutkan Hadiah
+          </span>
+          <h2 id="stageHadiahNama" class="text-xl sm:text-3xl font-black text-white tracking-tight mt-0.5">
+            MENUNGGU PILIHAN HADIAH...
+          </h2>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="bg-amber-400/15 border border-amber-400/40 px-4 py-2.5 rounded-2xl text-center">
+          <span class="text-[10px] uppercase tracking-wider text-amber-200 font-bold block">Kuota Hadiah</span>
+          <span id="stageHadiahStok" class="text-lg sm:text-xl font-black text-amber-300">-</span>
+        </div>
+        <div class="bg-white/10 border border-white/15 px-4 py-2.5 rounded-2xl text-center">
+          <span class="text-[10px] uppercase tracking-wider text-stone-300 font-bold block">Tiket di Kolam</span>
+          <span id="stageTotalTiket" class="text-lg sm:text-xl font-black text-white">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kotak Pengacakan Raksasa -->
+    <div id="stageCard" class="max-w-5xl w-full mx-auto rounded-[2.25rem] bg-gradient-to-b from-white via-[#FFFDF9] to-amber-50 text-stone-900 border-4 border-amber-400 p-8 sm:p-12 text-center shadow-[0_25px_70px_rgba(0,0,0,0.55)] space-y-5 transition-all">
+      <div class="inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-stone-900 text-amber-300 text-xs sm:text-sm font-extrabold uppercase tracking-[0.2em]" id="stageBadgeStatus">
+        SIAP MENGUNDI TIKET VIRTUAL
+      </div>
+
+      <!-- Nomor Tiket Virtual -->
+      <div class="max-w-3xl mx-auto bg-stone-950 border-2 border-amber-400/80 rounded-3xl py-5 px-6 shadow-inner">
+        <span class="text-[10px] sm:text-xs uppercase tracking-[0.25em] text-stone-400 font-bold block mb-1">Nomor Kupon Virtual</span>
+        <p id="stageNomorTiket" class="font-mono text-2xl sm:text-5xl md:text-6xl font-black text-amber-400 tracking-wider">
+          •••• •••• •••• - •••
+        </p>
+      </div>
+
+      <!-- Nama Pemenang -->
+      <div class="pt-1">
+        <p id="stageNamaPemenang" class="text-3xl sm:text-5xl md:text-6xl font-black text-stone-900 tracking-tight uppercase leading-tight">
+          SIAP DIUNDI
+        </p>
+        <p id="stageSubDetail" class="text-sm sm:text-lg font-bold text-stone-500 mt-2">
+          Pengacakan kriptografis adil dari seluruh poin undian member ASGAR
+        </p>
+      </div>
+
+      <!-- Banner Selebrasi (Muncul saat SAH) -->
+      <div id="stageCelebrationBanner" class="hidden max-w-2xl mx-auto rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-500 to-emerald-600 text-white py-3.5 px-6 font-black text-sm sm:text-lg tracking-wider uppercase shadow-lg">
+        🎉 SELAMAT! PEMENANG RESMI DISAHKAN 🎉
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer Panggung -->
+  <footer class="relative z-10 text-center pb-5 pt-2 text-xs text-amber-200/70 font-semibold tracking-wide">
+    1 Poin Undian setiap kelipatan belanja Rp 350.000 &bull; Keputusan Panitia Sah &amp; Tidak Dapat Diganggu Gugat
+  </footer>
+
+  <script>
+    const SUPABASE_URL = 'https://yptlrlszaxpvymuvrvcf.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_QIuHeQ6B-mDCE5fONAldQQ_7GPQ3y75';
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let localRollInterval = null;
+    let currentSamplePool = [];
+
+    function sensorKartu(card) {
+      const s = String(card || '').trim();
+      if (s.length <= 6) return s.slice(0, 2) + '••••';
+      return s.slice(0, 4) + '••••' + s.slice(-4);
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function hentikanAnimasiLokal() {
+      if (localRollInterval) {
+        clearInterval(localRollInterval);
+        localRollInterval = null;
+      }
+    }
+
+    function applyHeaderInfo(payload) {
+      if (payload.putaran) {
+        document.getElementById('stagePutaran').textContent = payload.putaran;
+      }
+      if (payload.totalTiket !== undefined) {
+        document.getElementById('stageTotalTiket').textContent = Number(payload.totalTiket).toLocaleString('id-ID');
+      }
+      if (payload.hadiah) {
+        document.getElementById('stageHadiahNama').textContent = payload.hadiah.nama_hadiah || 'Hadiah Spesial ASGAR';
+        document.getElementById('stageHadiahStok').textContent = (payload.hadiah.stok ?? '-') + ' Unit';
+        document.getElementById('stageHadiahImg').src = payload.hadiah.gambar_url || 'assets/asgar-logo.webp';
+      }
+    }
+
+    function handleStageEvent(msg) {
+      if (!msg || !msg.type) return;
+
+      const stageCard = document.getElementById('stageCard');
+      const badgeEl = document.getElementById('stageBadgeStatus');
+      const tiketEl = document.getElementById('stageNomorTiket');
+      const namaEl = document.getElementById('stageNamaPemenang');
+      const detailEl = document.getElementById('stageSubDetail');
+      const celebEl = document.getElementById('stageCelebrationBanner');
+
+      applyHeaderInfo(msg);
+
+      if (msg.type === 'SYNC_STATE' || msg.type === 'GUGUR_PEMENANG') {
+        hentikanAnimasiLokal();
+        stageCard.classList.remove('is-rolling', 'is-winner');
+        celebEl.classList.add('hidden');
+        badgeEl.className = 'inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-stone-900 text-amber-300 text-xs sm:text-sm font-extrabold uppercase tracking-[0.2em]';
+        badgeEl.textContent = 'SIAP MENGUNDI TIKET VIRTUAL';
+        tiketEl.textContent = '•••• •••• •••• - •••';
+        namaEl.textContent = 'SIAP DIUNDI';
+        detailEl.textContent = 'Pengacakan kriptografis adil dari seluruh poin undian member ASGAR';
+      }
+
+      if (msg.type === 'START_ROLL') {
+        hentikanAnimasiLokal();
+        celebEl.classList.add('hidden');
+        stageCard.classList.remove('is-winner');
+        stageCard.classList.add('is-rolling');
+        badgeEl.className = 'inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-[#991B1B] text-white text-xs sm:text-sm font-extrabold uppercase tracking-[0.2em] animate-pulse';
+        badgeEl.textContent = '🎲 SEDANG MENGACAK PEMENANG...';
+
+        currentSamplePool = Array.isArray(msg.samplePool) && msg.samplePool.length > 0
+          ? msg.samplePool
+          : [{ nomor_tiket: '88005•••••••-001', nama_lengkap: 'MENGACAK PESERTA ASGAR...', member_card: '880050000000' }];
+
+        localRollInterval = setInterval(() => {
+          const rnd = currentSamplePool[Math.floor(Math.random() * currentSamplePool.length)];
+          tiketEl.textContent = rnd.nomor_tiket;
+          namaEl.textContent = rnd.nama_lengkap;
+          detailEl.textContent = `No. Kartu Member: ${sensorKartu(rnd.member_card)}`;
+        }, 55);
+      }
+
+      if (msg.type === 'STOP_ROLL' && msg.winner) {
+        hentikanAnimasiLokal();
+        stageCard.classList.remove('is-rolling');
+        celebEl.classList.add('hidden');
+        badgeEl.className = 'inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-amber-500 text-stone-950 text-xs sm:text-sm font-black uppercase tracking-[0.2em]';
+        badgeEl.textContent = '✨ KANDIDAT PEMENANG TERPILIH ✨';
+
+        tiketEl.textContent = msg.winner.nomor_tiket;
+        namaEl.textContent = msg.winner.nama_lengkap;
+        detailEl.textContent = `No. Kartu: ${sensorKartu(msg.winner.member_card)} • Peluang: ${msg.winner.total_tiket_member} dari ${Number(msg.totalTiket || 0).toLocaleString('id-ID')} tiket`;
+      }
+
+      if (msg.type === 'SAH_PEMENANG' && msg.winner) {
+        hentikanAnimasiLokal();
+        stageCard.classList.remove('is-rolling');
+        stageCard.classList.add('is-winner');
+        badgeEl.className = 'inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-emerald-600 text-white text-xs sm:text-sm font-black uppercase tracking-[0.2em]';
+        badgeEl.textContent = '🏆 PEMENANG SAH DISIMPAN 🏆';
+
+        tiketEl.textContent = msg.winner.nomor_tiket;
+        namaEl.textContent = msg.winner.nama_lengkap;
+        detailEl.textContent = `No. Kartu: ${sensorKartu(msg.winner.member_card)} • Selamat kepada pemenang!`;
+        celebEl.classList.remove('hidden');
+      }
+    }
+
+    // 1. Jalur BroadcastChannel (0ms untuk 2 tab dalam 1 laptop + HDMI)
+    const bc = new BroadcastChannel('asgar_lucky_draw_channel');
+    bc.onmessage = (event) => handleStageEvent(event.data);
+
+    // 2. Jalur localStorage fallback
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'asgar_stage_event' && e.newValue) {
+        try {
+          handleStageEvent(JSON.parse(e.newValue));
+        } catch (_) {}
+      }
+    });
+
+    // 3. Jalur Supabase Realtime (Untuk 2 perangkat berbeda via internet)
+    const rtChannel = db.channel('asgar-lucky-draw-rt');
+    rtChannel
+      .on('broadcast', { event: 'stage_cmd' }, ({ payload }) => {
+        handleStageEvent(payload);
+      })
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          bc.postMessage({ type: 'REQUEST_SYNC' });
+          rtChannel.send({ type: 'broadcast', event: 'stage_cmd', payload: { type: 'REQUEST_SYNC' } });
+        }
+      });
+
+    // Muat state terakhir jika layar panggung baru dibuka / di-refresh
+    try {
+      const savedState = localStorage.getItem('asgar_stage_event');
+      if (savedState) handleStageEvent(JSON.parse(savedState));
+    } catch (_) {}
+    bc.postMessage({ type: 'REQUEST_SYNC' });
+  </script>
+</body>
+</html>
