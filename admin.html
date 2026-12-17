@@ -87,8 +87,11 @@
           <button onclick="switchTab('leaderboard')" id="tabBtnLeaderboard" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 cursor-pointer transition">
             🏆 6. Leaderboard
           </button>
+          <button onclick="switchTab('rekap')" id="tabBtnRekap" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-950 hover:bg-emerald-200 cursor-pointer transition">
+            📊 7. Rekap & WA CSO
+          </button>
         </div>
-        <span id="badgePetugas" class="text-xs bg-amber-50 border border-amber-200 text-amber-900 px-3 py-1.5 rounded-xl font-bold w-fit">
+        <span id="badgePetugas" class="text-xs bg-amber-50 border border-amber-200 text-amber-900 px-3 py-1.5 rounded-xl font-bold w-fit shrink-0">
           Admin: csogrt
         </span>
       </div>
@@ -556,6 +559,183 @@
           </div>
         </div>
       </div>
+
+      <!-- TAB 7: REKAP SELURUH MEMBER, PAGINATION 25/50/100, FOLLOW-UP WA & EXPORT EXCEL -->
+      <div id="tabRekap" class="hidden space-y-6">
+        <!-- Ringkasan Statistik Rekap -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-stone-400">Total Member Terdata</p>
+            <p id="rekapStatTotalMember" class="text-xl sm:text-2xl font-extrabold text-stone-900 mt-1">0</p>
+            <p class="text-[11px] text-stone-500">Semua data konsumen</p>
+          </div>
+          <div class="bg-gradient-to-br from-emerald-50 to-emerald-100/70 rounded-2xl p-4 border border-emerald-300/80 shadow-sm">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-900">Siap Dihubungi (Poin &gt; 0)</p>
+            <p id="rekapStatSiapTukar" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+            <p class="text-[11px] text-emerald-800/80">Punya sisa poin hadiah</p>
+          </div>
+          <div class="bg-gradient-to-br from-amber-50 to-amber-100/70 rounded-2xl p-4 border border-amber-300/80 shadow-sm">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-900">Total Sisa Poin Hadiah</p>
+            <p id="rekapStatSisaPoin" class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1">0</p>
+            <p class="text-[11px] text-amber-800/80">Belum ditukarkan</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-stone-400">Total Poin Undian</p>
+            <p id="rekapStatUndian" class="text-xl sm:text-2xl font-extrabold text-[#991B1B] mt-1">0</p>
+            <p class="text-[11px] text-stone-500">Akumulasi kupon aktif</p>
+          </div>
+        </div>
+
+        <!-- Card Tabel Utama Rekap -->
+        <section id="rekapTableSection" class="bg-white rounded-3xl shadow-sm p-5 sm:p-7 border border-stone-200/80 space-y-5">
+          <!-- Header & Tombol Export -->
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-stone-100 pb-4">
+            <div>
+              <span class="text-[11px] uppercase tracking-widest text-amber-700 font-bold">Data Member & Follow-Up Penukaran Hadiah</span>
+              <h2 class="text-lg sm:text-xl font-extrabold text-stone-900">Rekap Seluruh Poin Member ASGAR</h2>
+              <p class="text-xs text-stone-500 mt-0.5">
+                Menampilkan seluruh member terdata beserta perolehan poinnya. Filter poin tinggi untuk dihubungi CSO via WhatsApp atau export ke Excel.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                id="btnRefreshRekap"
+                onclick="muatRekapPoin()"
+                class="bg-stone-900 hover:bg-stone-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs cursor-pointer transition"
+              >
+                ↻ Refresh Data
+              </button>
+              <button
+                type="button"
+                id="btnExportRekapExcel"
+                onclick="exportRekapExcel()"
+                class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs cursor-pointer transition shadow-sm"
+              >
+                ⬇ Export Excel (0 Data)
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Cepat CSO -->
+          <div class="flex flex-wrap gap-2" id="rekapFilterChips">
+            <button type="button" data-chip="all" onclick="pilihChipRekap('all')" class="rekap-chip px-3 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition bg-[#991B1B] text-white shadow-sm">
+              Semua Member
+            </button>
+            <button type="button" data-chip="gt0" onclick="pilihChipRekap('gt0')" class="rekap-chip px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer transition bg-stone-100 hover:bg-amber-100 text-stone-700">
+              Sisa Poin &gt; 0
+            </button>
+            <button type="button" data-chip="ge5" onclick="pilihChipRekap('ge5')" class="rekap-chip px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer transition bg-stone-100 hover:bg-amber-100 text-stone-700">
+              Sisa Poin ≥ 5
+            </button>
+            <button type="button" data-chip="ge10" onclick="pilihChipRekap('ge10')" class="rekap-chip px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer transition bg-stone-100 hover:bg-amber-100 text-stone-700">
+              Sisa Poin ≥ 10
+            </button>
+            <button type="button" data-chip="redeemed" onclick="pilihChipRekap('redeemed')" class="rekap-chip px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer transition bg-stone-100 hover:bg-amber-100 text-stone-700">
+              Pernah Tukar Hadiah
+            </button>
+            <button type="button" data-chip="notrx" onclick="pilihChipRekap('notrx')" class="rekap-chip px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer transition bg-stone-100 hover:bg-amber-100 text-stone-700">
+              Belum Belanja
+            </button>
+          </div>
+
+          <!-- Search, Minimal Poin, Sort & Baris per Halaman -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 bg-stone-50 p-4 rounded-2xl border border-stone-200/80">
+            <div class="lg:col-span-4">
+              <label class="block text-[11px] font-bold text-stone-600 mb-1">Cari Member</label>
+              <input
+                type="text"
+                id="rekapSearchInput"
+                oninput="terapkanFilterRekap()"
+                placeholder="Nama, no. kartu, atau no. HP..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+              />
+            </div>
+
+            <div class="lg:col-span-2">
+              <label class="block text-[11px] font-bold text-stone-600 mb-1">Min. Sisa Poin</label>
+              <input
+                type="number"
+                id="rekapMinPoin"
+                min="0"
+                oninput="onManualMinPoinRekap()"
+                placeholder="Kosong = Semua"
+                class="w-full px-3 py-2.5 rounded-xl bg-white border border-stone-200 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500"
+              />
+            </div>
+
+            <div class="lg:col-span-3">
+              <label class="block text-[11px] font-bold text-stone-600 mb-1">Urutkan Berdasarkan</label>
+              <select
+                id="rekapSortBy"
+                onchange="terapkanFilterRekap()"
+                class="w-full px-3 py-2.5 rounded-xl bg-white border border-stone-200 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500"
+              >
+                <option value="sisa_desc">Sisa Poin Hadiah (Terbanyak)</option>
+                <option value="undian_desc">Poin Undian (Terbanyak)</option>
+                <option value="belanja_desc">Total Belanja (Terbesar)</option>
+                <option value="struk_desc">Kunjungan (Terbanyak)</option>
+                <option value="nama_asc">Nama Member (A - Z)</option>
+              </select>
+            </div>
+
+            <div class="lg:col-span-3">
+              <label class="block text-[11px] font-bold text-stone-600 mb-1">Tampilkan per Halaman</label>
+              <select
+                id="rekapPageSize"
+                onchange="ubahUkuranHalamanRekap()"
+                class="w-full px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-300 text-stone-900 text-xs sm:text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-amber-500"
+              >
+                <option value="25" selected>25 baris / halaman</option>
+                <option value="50">50 baris / halaman</option>
+                <option value="100">100 baris / halaman</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Info Ringkas -->
+          <div class="flex flex-wrap justify-between items-center gap-2 text-xs text-stone-600">
+            <p id="rekapInfoText" class="font-semibold">Menampilkan 0–0 dari 0 member</p>
+            <p class="text-[11px] text-stone-500">
+              *<b>Export Excel</b> selalu mengunduh <b>seluruh data hasil filter</b> (bukan hanya halaman yang tampil).
+            </p>
+          </div>
+
+          <!-- Tabel Data -->
+          <div class="overflow-x-auto border border-stone-200/80 rounded-2xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-stone-900 text-amber-200">
+                <tr class="text-[10px] uppercase tracking-wider">
+                  <th class="py-3 px-2.5 text-center w-10">No</th>
+                  <th class="py-3 px-2.5">Member</th>
+                  <th class="py-3 px-2.5">No. HP</th>
+                  <th class="py-3 px-2.5 text-center">Struk</th>
+                  <th class="py-3 px-2.5 text-right">Total Belanja</th>
+                  <th class="py-3 px-2.5 text-center">Undian</th>
+                  <th class="py-3 px-2.5 text-center">Didapat</th>
+                  <th class="py-3 px-2.5 text-center">Ditukar</th>
+                  <th class="py-3 px-2.5 text-center">Sisa Poin</th>
+                  <th class="py-3 px-2.5">Bisa Tukar Hadiah</th>
+                  <th class="py-3 px-2.5 text-center">Aksi CSO</th>
+                </tr>
+              </thead>
+              <tbody id="rekapTableBody" class="divide-y divide-stone-100 bg-white">
+                <tr>
+                  <td colspan="11" class="py-10 text-center text-stone-400 text-xs">
+                    Memuat seluruh data member...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Tab Angka Pagination -->
+          <div class="flex flex-col sm:flex-row justify-between items-center gap-3 pt-1">
+            <p id="rekapPageIndicator" class="text-xs font-semibold text-stone-500">Halaman 1 dari 1</p>
+            <div id="rekapPaginationBtns" class="flex flex-wrap justify-center items-center gap-1.5"></div>
+          </div>
+        </section>
+      </div>
     </div>
   </main>
 
@@ -595,6 +775,15 @@
     let leaderboardRawList = [];
     let leaderboardActiveCategory = 'belanja';
     let leaderboardSortedCurrent = [];
+
+    // State Rekap & Follow-Up CSO
+    let rekapRawList = [];
+    let rekapFilteredList = [];
+    let rekapKatalogAktif = [];
+    let rekapActiveChip = 'all';
+    let rekapPage = 1;
+    let rekapPageSize = 25;
+    let rekapNeedsRefresh = false;
 
     function formatRupiah(angka) {
       return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
@@ -672,14 +861,15 @@
 
     // --- TABS ---
     function switchTab(tab) {
-      const tabs = ['Manual', 'Redemp', 'TambahKonsumen', 'ExcelTrx', 'ExcelKonsumen', 'Leaderboard'];
+      const tabs = ['Manual', 'Redemp', 'TambahKonsumen', 'ExcelTrx', 'ExcelKonsumen', 'Leaderboard', 'Rekap'];
       const mapKey = {
         manual: 'Manual',
         redemp: 'Redemp',
         tambahKonsumen: 'TambahKonsumen',
         excelTrx: 'ExcelTrx',
         excelKonsumen: 'ExcelKonsumen',
-        leaderboard: 'Leaderboard'
+        leaderboard: 'Leaderboard',
+        rekap: 'Rekap'
       };
       const activeKey = mapKey[tab];
 
@@ -691,14 +881,21 @@
           btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-[#991B1B] text-white cursor-pointer transition';
         } else {
           panel.classList.add('hidden');
-          btn.className = t === 'Redemp'
-            ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-100 text-amber-950 hover:bg-amber-200 cursor-pointer transition'
-            : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 cursor-pointer transition';
+          if (t === 'Redemp') {
+            btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-100 text-amber-950 hover:bg-amber-200 cursor-pointer transition';
+          } else if (t === 'Rekap') {
+            btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-950 hover:bg-emerald-200 cursor-pointer transition';
+          } else {
+            btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 cursor-pointer transition';
+          }
         }
       });
 
       if (activeKey === 'Leaderboard' && leaderboardRawList.length === 0) {
         muatLeaderboard();
+      }
+      if (activeKey === 'Rekap' && (rekapRawList.length === 0 || rekapNeedsRefresh)) {
+        muatRekapPoin();
       }
     }
 
@@ -913,6 +1110,7 @@
       document.getElementById('previewUndian').textContent = '0';
       document.getElementById('previewHadiah').textContent = '0';
 
+      rekapNeedsRefresh = true;
       await muatPoinMemberAdmin(memberTerpilih.member_card);
     });
 
@@ -1184,6 +1382,7 @@
 
       alert(`Penukaran Berhasil!\n${labelHadiah} telah ditukarkan oleh ${memberRedempTerpilih.nama_lengkap} (-${totalPoin} Poin).`);
 
+      rekapNeedsRefresh = true;
       await pilihMemberRedemp(memberRedempTerpilih);
       if (memberTerpilih && memberTerpilih.member_card === memberRedempTerpilih.member_card) {
         await muatPoinMemberAdmin(memberTerpilih.member_card);
@@ -1231,6 +1430,7 @@
         return;
       }
 
+      rekapNeedsRefresh = true;
       memberBaruTerdaftar = dataBaru;
       document.getElementById('konsumenBaruMsg').textContent = `Sukses! ${namaLengkap} (${memberCard}) berhasil didaftarkan.`;
       document.getElementById('konsumenBaruSuccessBox').classList.remove('hidden');
@@ -1326,6 +1526,7 @@
         log.classList.add('bg-red-50', 'text-red-800');
         log.textContent = 'Gagal mengunggah data konsumen: ' + error.message;
       } else {
+        rekapNeedsRefresh = true;
         log.classList.add('bg-emerald-50', 'text-emerald-800');
         log.textContent = `Sukses! ${parsedKonsumenRows.length} data konsumen berhasil disimpan/diperbarui ke database.`;
       }
@@ -1390,6 +1591,7 @@
         log.classList.add('bg-red-50', 'text-red-800');
         log.textContent = 'Gagal mengunggah transaksi: ' + error.message;
       } else {
+        rekapNeedsRefresh = true;
         log.classList.add('bg-emerald-50', 'text-emerald-800');
         log.textContent = `Selesai! ${parsedTrxRows.length} baris transaksi diproses (struk duplikat otomatis dilewati & poin dihitung otomatis).`;
       }
@@ -1640,6 +1842,436 @@
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Leaderboard_ASGAR');
       XLSX.writeFile(wb, `Leaderboard_ASGAR_${leaderboardActiveCategory.toUpperCase()}.xlsx`);
+    }
+
+    // --- TAB 7: REKAP SELURUH MEMBER, PAGINATION 25/50/100, FOLLOW-UP WA & EXPORT EXCEL ---
+    function rekapEscapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function rekapFormatWaLink(telp, nama, sisaPoin, saranHadiah) {
+      let digits = String(telp || '').replace(/\D/g, '');
+      if (!digits || digits.length < 8) return null;
+      if (digits.startsWith('620')) digits = '62' + digits.slice(3);
+      else if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+      else if (digits.startsWith('8')) digits = '62' + digits;
+
+      const infoHadiah = saranHadiah && saranHadiah !== '-' && !saranHadiah.startsWith('Kurang')
+        ? ` (contoh hadiah yang sudah bisa ditukar: ${saranHadiah})`
+        : '';
+
+      const pesan =
+        `Halo Bapak/Ibu ${nama}, kami dari CSO Yogya Garut (Program ASGAR). ` +
+        `Menginformasikan bahwa saat ini sisa Poin Hadiah Anda tercatat sebanyak ${sisaPoin} poin${infoHadiah}. ` +
+        `Jika berkenan mengajukan penukaran hadiah atau mengecek katalog hadiah terbaru, silakan balas pesan ini ya. Terima kasih!`;
+
+      return `https://wa.me/${digits}?text=${encodeURIComponent(pesan)}`;
+    }
+
+    function rekapHitungRekomendasi(sisaPoin) {
+      if (!rekapKatalogAktif.length || sisaPoin <= 0) return '-';
+      const bisa = rekapKatalogAktif.filter((h) => h.butuh_poin <= sisaPoin);
+      if (!bisa.length) {
+        const terdekat = rekapKatalogAktif[0];
+        return `Kurang ${terdekat.butuh_poin - sisaPoin} poin (${terdekat.nama_hadiah})`;
+      }
+      return bisa.slice(-2).reverse().map((h) => `${h.nama_hadiah} (${h.butuh_poin})`).join(', ');
+    }
+
+    async function muatRekapPoin() {
+      const btn = document.getElementById('btnRefreshRekap');
+      const tbody = document.getElementById('rekapTableBody');
+      btn.disabled = true;
+      btn.textContent = 'Memuat Data...';
+      tbody.innerHTML = `<tr><td colspan="11" class="py-10 text-center text-stone-400 text-xs">Mengambil seluruh data konsumen, transaksi, penukaran, dan katalog hadiah...</td></tr>`;
+
+      try {
+        const [konsumenList, trxList, redempList, hadiahList] = await Promise.all([
+          fetchAllRows('konsumen', 'member_card, nama_lengkap, telepon, alamat'),
+          fetchAllRows('transaksi', 'member_card, nama_konsumen, jumlah_harga, undian_poin, poin_hadiah', 'status', 'Approved'),
+          fetchAllRows('redemp', 'member_card, redemp_poin'),
+          fetchAllRows('hadiah', '*')
+        ]);
+
+        // Katalog hadiah aktif
+        rekapKatalogAktif = (hadiahList || [])
+          .filter((h) => Number(h.stok || 0) > 0 && Number(h.butuh_poin || 0) > 0 && String(h.status || h.Status || '').toLowerCase() === 'active')
+          .sort((a, b) => Number(a.butuh_poin) - Number(b.butuh_poin));
+
+        // Master map dari seluruh tabel konsumen (member 0 poin / belum belanja tetap tampil)
+        const mapMember = new Map();
+        konsumenList.forEach((k) => {
+          const card = String(k.member_card || '').trim();
+          if (!card) return;
+          mapMember.set(card, {
+            member_card: card,
+            nama_lengkap: String(k.nama_lengkap || '-').trim(),
+            telepon: String(k.telepon || '-').trim(),
+            alamat: String(k.alamat || '-').trim(),
+            jumlah_struk: 0,
+            total_belanja: 0,
+            total_undian: 0,
+            total_hadiah_dapat: 0,
+            total_redemp: 0,
+            sisa_poin_hadiah: 0,
+            bisa_tukar: '-'
+          });
+        });
+
+        // Akumulasi transaksi Approved
+        trxList.forEach((t) => {
+          const card = String(t.member_card || '').trim();
+          if (!card) return;
+          if (!mapMember.has(card)) {
+            mapMember.set(card, {
+              member_card: card,
+              nama_lengkap: String(t.nama_konsumen || 'MEMBER ASGAR').trim(),
+              telepon: '-',
+              alamat: '-',
+              jumlah_struk: 0,
+              total_belanja: 0,
+              total_undian: 0,
+              total_hadiah_dapat: 0,
+              total_redemp: 0,
+              sisa_poin_hadiah: 0,
+              bisa_tukar: '-'
+            });
+          }
+          const row = mapMember.get(card);
+          row.jumlah_struk += 1;
+          row.total_belanja += Number(t.jumlah_harga || 0);
+          row.total_undian += Number(t.undian_poin || 0);
+          row.total_hadiah_dapat += Number(t.poin_hadiah || 0);
+        });
+
+        // Akumulasi penukaran hadiah (redemp)
+        redempList.forEach((r) => {
+          const card = String(r.member_card || '').trim();
+          if (!card || !mapMember.has(card)) return;
+          mapMember.get(card).total_redemp += Number(r.redemp_poin || 0);
+        });
+
+        // Hitung saldo bersih & statistik global
+        let countSiapTukar = 0;
+        let sumSisaPoin = 0;
+        let sumUndian = 0;
+
+        rekapRawList = Array.from(mapMember.values()).map((row) => {
+          const sisa = Math.max(0, row.total_hadiah_dapat - row.total_redemp);
+          if (sisa > 0) {
+            countSiapTukar += 1;
+            sumSisaPoin += sisa;
+          }
+          sumUndian += row.total_undian;
+          return {
+            ...row,
+            sisa_poin_hadiah: sisa,
+            bisa_tukar: rekapHitungRekomendasi(sisa)
+          };
+        });
+
+        document.getElementById('rekapStatTotalMember').textContent = rekapRawList.length.toLocaleString('id-ID');
+        document.getElementById('rekapStatSiapTukar').textContent = countSiapTukar.toLocaleString('id-ID');
+        document.getElementById('rekapStatSisaPoin').textContent = sumSisaPoin.toLocaleString('id-ID');
+        document.getElementById('rekapStatUndian').textContent = sumUndian.toLocaleString('id-ID');
+
+        rekapNeedsRefresh = false;
+        terapkanFilterRekap();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="11" class="py-10 text-center text-red-600 text-xs font-bold">Gagal memuat rekap: ${rekapEscapeHtml(err.message)}</td></tr>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '↻ Refresh Data';
+      }
+    }
+
+    function pilihChipRekap(chipKey) {
+      rekapActiveChip = chipKey;
+      const minEl = document.getElementById('rekapMinPoin');
+      if (chipKey === 'all' || chipKey === 'redeemed' || chipKey === 'notrx') minEl.value = '';
+      if (chipKey === 'gt0') minEl.value = '1';
+      if (chipKey === 'ge5') minEl.value = '5';
+      if (chipKey === 'ge10') minEl.value = '10';
+
+      document.querySelectorAll('.rekap-chip').forEach((btn) => {
+        const active = btn.dataset.chip === chipKey;
+        btn.className = active
+          ? 'rekap-chip px-3 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition bg-[#991B1B] text-white shadow-sm'
+          : 'rekap-chip px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer transition bg-stone-100 hover:bg-amber-100 text-stone-700';
+      });
+
+      terapkanFilterRekap();
+    }
+
+    function onManualMinPoinRekap() {
+      rekapActiveChip = 'custom';
+      document.querySelectorAll('.rekap-chip').forEach((btn) => {
+        btn.className = 'rekap-chip px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer transition bg-stone-100 hover:bg-amber-100 text-stone-700';
+      });
+      terapkanFilterRekap();
+    }
+
+    function terapkanFilterRekap() {
+      const q = String(document.getElementById('rekapSearchInput').value || '').trim().toLowerCase();
+      const minRaw = document.getElementById('rekapMinPoin').value.trim();
+      const hasMin = minRaw !== '';
+      const minPoin = hasMin ? Number(minRaw) : -Infinity;
+      const sortBy = document.getElementById('rekapSortBy').value;
+
+      const hasil = rekapRawList.filter((m) => {
+        if (rekapActiveChip === 'redeemed' && m.total_redemp <= 0) return false;
+        if (rekapActiveChip === 'notrx' && m.jumlah_struk > 0) return false;
+        if (hasMin && m.sisa_poin_hadiah < minPoin) return false;
+        if (!q) return true;
+        return (
+          m.nama_lengkap.toLowerCase().includes(q) ||
+          m.member_card.toLowerCase().includes(q) ||
+          m.telepon.toLowerCase().includes(q)
+        );
+      });
+
+      hasil.sort((a, b) => {
+        if (sortBy === 'undian_desc') return (b.total_undian - a.total_undian) || (b.sisa_poin_hadiah - a.sisa_poin_hadiah);
+        if (sortBy === 'belanja_desc') return (b.total_belanja - a.total_belanja) || (b.jumlah_struk - a.jumlah_struk);
+        if (sortBy === 'struk_desc') return (b.jumlah_struk - a.jumlah_struk) || (b.total_belanja - a.total_belanja);
+        if (sortBy === 'nama_asc') return a.nama_lengkap.localeCompare(b.nama_lengkap, 'id');
+        return (b.sisa_poin_hadiah - a.sisa_poin_hadiah) || (b.total_belanja - a.total_belanja);
+      });
+
+      rekapFilteredList = hasil;
+      rekapPage = 1;
+      renderTabelRekap();
+    }
+
+    function ubahUkuranHalamanRekap() {
+      rekapPageSize = Number(document.getElementById('rekapPageSize').value || 25);
+      rekapPage = 1;
+      renderTabelRekap();
+    }
+
+    function pindahHalamanRekap(targetPage) {
+      const totalPages = Math.max(1, Math.ceil(rekapFilteredList.length / rekapPageSize));
+      rekapPage = Math.min(Math.max(1, targetPage), totalPages);
+      renderTabelRekap();
+      document.getElementById('rekapTableSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function bukaRedempDariRekap(filteredIdx) {
+      const m = rekapFilteredList[filteredIdx];
+      if (!m) return;
+      switchTab('redemp');
+      document.getElementById('cariMemberRedempInput').value = m.member_card;
+      pilihMemberRedemp({ member_card: m.member_card, nama_lengkap: m.nama_lengkap, telepon: m.telepon });
+    }
+
+    function renderTabelRekap() {
+      const tbody = document.getElementById('rekapTableBody');
+      const infoText = document.getElementById('rekapInfoText');
+      const pageIndicator = document.getElementById('rekapPageIndicator');
+      const btnExport = document.getElementById('btnExportRekapExcel');
+
+      const total = rekapFilteredList.length;
+      const totalPages = Math.max(1, Math.ceil(total / rekapPageSize));
+      if (rekapPage > totalPages) rekapPage = totalPages;
+
+      btnExport.textContent = `⬇ Export Excel (${total.toLocaleString('id-ID')} Data)`;
+
+      if (total === 0) {
+        infoText.textContent = 'Menampilkan 0–0 dari 0 member';
+        pageIndicator.textContent = 'Halaman 1 dari 1';
+        tbody.innerHTML = `<tr><td colspan="11" class="py-10 text-center text-stone-400 text-xs">Tidak ada data member yang sesuai filter.</td></tr>`;
+        renderPaginationRekap(1, 1);
+        return;
+      }
+
+      const startIdx = (rekapPage - 1) * rekapPageSize;
+      const endIdx = Math.min(startIdx + rekapPageSize, total);
+      const pageRows = rekapFilteredList.slice(startIdx, endIdx);
+
+      infoText.textContent = `Menampilkan ${(startIdx + 1).toLocaleString('id-ID')}–${endIdx.toLocaleString('id-ID')} dari ${total.toLocaleString('id-ID')} member`;
+      pageIndicator.textContent = `Halaman ${rekapPage} dari ${totalPages}`;
+
+      tbody.innerHTML = pageRows.map((m, i) => {
+        const filteredIdx = startIdx + i;
+        const noUrut = filteredIdx + 1;
+        const waUrl = rekapFormatWaLink(m.telepon, m.nama_lengkap, m.sisa_poin_hadiah, m.bisa_tukar);
+        const waBtn = waUrl
+          ? `<a href="${rekapEscapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold px-2.5 py-1 rounded-lg text-[11px] whitespace-nowrap transition">💬 WA</a>`
+          : '';
+        const redempBtn = m.sisa_poin_hadiah > 0
+          ? `<button type="button" onclick="bukaRedempDariRekap(${filteredIdx})" class="inline-flex items-center gap-1 bg-amber-400 hover:bg-amber-500 text-stone-950 font-extrabold px-2.5 py-1 rounded-lg text-[11px] whitespace-nowrap cursor-pointer transition">🎁 Tukar</button>`
+          : '';
+
+        const aksiHtml = (waBtn || redempBtn)
+          ? `<div class="flex items-center justify-center gap-1">${waBtn}${redempBtn}</div>`
+          : `<span class="text-[11px] text-stone-300">-</span>`;
+
+        const badgeSisa = m.sisa_poin_hadiah > 0
+          ? 'bg-amber-100 text-amber-950 font-extrabold'
+          : 'bg-stone-100 text-stone-400 font-semibold';
+
+        return `
+          <tr class="hover:bg-stone-50/90 transition">
+            <td class="py-2.5 px-2.5 text-center text-stone-500 font-semibold">${noUrut}</td>
+            <td class="py-2.5 px-2.5">
+              <p class="font-extrabold text-stone-900">${rekapEscapeHtml(m.nama_lengkap)}</p>
+              <p class="text-[11px] font-mono text-[#991B1B] font-semibold">${rekapEscapeHtml(m.member_card)}</p>
+            </td>
+            <td class="py-2.5 px-2.5 font-mono text-[11px] text-stone-700 whitespace-nowrap">${rekapEscapeHtml(m.telepon)}</td>
+            <td class="py-2.5 px-2.5 text-center text-stone-700 font-semibold">${m.jumlah_struk}x</td>
+            <td class="py-2.5 px-2.5 text-right font-semibold text-stone-800 whitespace-nowrap">${formatRupiah(m.total_belanja)}</td>
+            <td class="py-2.5 px-2.5 text-center font-bold text-[#991B1B]">${m.total_undian.toLocaleString('id-ID')}</td>
+            <td class="py-2.5 px-2.5 text-center text-stone-700">${m.total_hadiah_dapat.toLocaleString('id-ID')}</td>
+            <td class="py-2.5 px-2.5 text-center text-stone-500">${m.total_redemp.toLocaleString('id-ID')}</td>
+            <td class="py-2.5 px-2.5 text-center">
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs ${badgeSisa}">${m.sisa_poin_hadiah.toLocaleString('id-ID')}</span>
+            </td>
+            <td class="py-2.5 px-2.5 text-[11px] text-stone-600 max-w-[170px]">${rekapEscapeHtml(m.bisa_tukar)}</td>
+            <td class="py-2.5 px-2.5 text-center">${aksiHtml}</td>
+          </tr>
+        `;
+      }).join('');
+
+      renderPaginationRekap(rekapPage, totalPages);
+    }
+
+    function renderPaginationRekap(currentPage, totalPages) {
+      const wrap = document.getElementById('rekapPaginationBtns');
+      wrap.innerHTML = '';
+
+      const buatTombol = (label, target, disabled = false, active = false) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = label;
+        btn.disabled = disabled;
+        if (active) {
+          btn.className = 'min-w-[34px] h-9 px-2.5 rounded-xl bg-[#991B1B] text-white text-xs font-extrabold cursor-pointer shadow-sm';
+        } else if (disabled) {
+          btn.className = 'min-w-[34px] h-9 px-2.5 rounded-xl bg-stone-100 text-stone-300 text-xs font-bold cursor-not-allowed';
+        } else {
+          btn.className = 'min-w-[34px] h-9 px-2.5 rounded-xl bg-white hover:bg-amber-50 border border-stone-200 text-stone-700 text-xs font-bold cursor-pointer transition';
+        }
+        btn.onclick = () => pindahHalamanRekap(target);
+        return btn;
+      };
+
+      wrap.appendChild(buatTombol('« Prev', currentPage - 1, currentPage <= 1));
+
+      const pages = [];
+      if (totalPages <= 7) {
+        for (let i = 1; i <= totalPages; i++) pages.push(i);
+      } else {
+        for (let i = 1; i <= totalPages; i++) {
+          if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+            pages.push(i);
+          } else if (pages[pages.length - 1] !== '...') {
+            pages.push('...');
+          }
+        }
+      }
+
+      pages.forEach((p) => {
+        if (p === '...') {
+          const span = document.createElement('span');
+          span.textContent = '...';
+          span.className = 'px-1.5 text-xs text-stone-400 font-bold';
+          wrap.appendChild(span);
+        } else {
+          wrap.appendChild(buatTombol(String(p), p, false, p === currentPage));
+        }
+      });
+
+      wrap.appendChild(buatTombol('Next »', currentPage + 1, currentPage >= totalPages));
+    }
+
+    function exportRekapExcel() {
+      if (!rekapFilteredList.length) {
+        alert('Tidak ada data member untuk diekspor.');
+        return;
+      }
+
+      const rows = rekapFilteredList.map((m, idx) => ({
+        No: idx + 1,
+        No_Kartu_Member: String(m.member_card),
+        Nama_Member: m.nama_lengkap,
+        No_HP: String(m.telepon),
+        Alamat: m.alamat,
+        Status_Member: m.jumlah_struk > 0 ? 'Sudah Belanja' : 'Belum Ada Transaksi',
+        Jumlah_Struk: m.jumlah_struk,
+        Total_Belanja: m.total_belanja,
+        Poin_Undian: m.total_undian,
+        Total_Poin_Hadiah: m.total_hadiah_dapat,
+        Poin_Sudah_Ditukar: m.total_redemp,
+        Sisa_Poin_Hadiah: m.sisa_poin_hadiah,
+        Bisa_Tukar_Hadiah: m.bisa_tukar,
+        Link_WhatsApp: rekapFormatWaLink(m.telepon, m.nama_lengkap, m.sisa_poin_hadiah, m.bisa_tukar) || '-',
+        Status_Follow_Up_CSO: '',
+        Catatan_CSO: ''
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const range = XLSX.utils.decode_range(ws['!ref']);
+
+      for (let r = range.s.r + 1; r <= range.e.r; r++) {
+        // Kunci kolom No_Kartu_Member (idx 1) & No_HP (idx 3) menjadi teks
+        [1, 3].forEach((c) => {
+          const addr = XLSX.utils.encode_cell({ r, c });
+          if (ws[addr]) {
+            ws[addr].t = 's';
+            ws[addr].z = '@';
+            ws[addr].v = String(ws[addr].v ?? '');
+          }
+        });
+        // Format ribuan untuk Total_Belanja (idx 7)
+        const addrBelanja = XLSX.utils.encode_cell({ r, c: 7 });
+        if (ws[addrBelanja] && typeof ws[addrBelanja].v === 'number') {
+          ws[addrBelanja].z = '#,##0';
+        }
+      }
+
+      ws['!cols'] = [
+        { wch: 6 },  // No
+        { wch: 18 }, // No_Kartu_Member
+        { wch: 28 }, // Nama_Member
+        { wch: 17 }, // No_HP
+        { wch: 30 }, // Alamat
+        { wch: 20 }, // Status_Member
+        { wch: 13 }, // Jumlah_Struk
+        { wch: 16 }, // Total_Belanja
+        { wch: 12 }, // Poin_Undian
+        { wch: 17 }, // Total_Poin_Hadiah
+        { wch: 18 }, // Poin_Sudah_Ditukar
+        { wch: 16 }, // Sisa_Poin_Hadiah
+        { wch: 28 }, // Bisa_Tukar_Hadiah
+        { wch: 28 }, // Link_WhatsApp
+        { wch: 22 }, // Status_Follow_Up_CSO
+        { wch: 28 }  // Catatan_CSO
+      ];
+      ws['!autofilter'] = { ref: ws['!ref'] };
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Rekap_Poin_Member');
+
+      if (rekapKatalogAktif.length > 0) {
+        const wsHadiah = XLSX.utils.json_to_sheet(
+          rekapKatalogAktif.map((h, i) => ({
+            No: i + 1,
+            ID_Hadiah: h.id_hadiah,
+            Nama_Hadiah: h.nama_hadiah,
+            Butuh_Poin: Number(h.butuh_poin || 0),
+            Sisa_Stok: Number(h.stok || 0),
+            Status: h.status || h.Status || 'Active'
+          }))
+        );
+        wsHadiah['!cols'] = [{ wch: 6 }, { wch: 12 }, { wch: 28 }, { wch: 12 }, { wch: 12 }, { wch: 12 }];
+        XLSX.utils.book_append_sheet(wb, wsHadiah, 'Katalog_Hadiah_Aktif');
+      }
+
+      const now = new Date();
+      const tgl = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      XLSX.writeFile(wb, `Rekap_Poin_Member_ASGAR_${tgl}.xlsx`);
     }
   </script>
 </body>
