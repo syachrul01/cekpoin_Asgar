@@ -1863,11 +1863,10 @@
         : '';
 
       const pesan =
-        `Halo Bapak/Ibu ${nama}, kami dari CSO Yogya Garut (Program ASGAR). ` +
-        `Menginformasikan bahwa saat ini sisa Poin Hadiah Anda tercatat sebanyak ${sisaPoin} poin${infoHadiah}. ` +
+        `Halo Bapak/Ibu *${nama}*, kami dari CSO Yogya Garut (Program ASGAR). ` +
+        `Menginformasikan bahwa saat ini sisa Poin Hadiah Anda tercatat sebanyak *${sisaPoin} poin* ${infoHadiah}. ` +
         `Jika berkenan mengajukan penukaran hadiah atau mengecek katalog hadiah terbaru, silakan balas pesan ini ya. Terima kasih!` +
-        ` 
-        Penukaran hadiah poin asgar dapat dilakukan maksimal s/d 31 Desember 2026.`;
+        ` _*Penukaran hadiah poin asgar dapat dilakukan maksimal s/d 31 Desember 2026.*_`;
 
       return `https://wa.me/${digits}?text=${encodeURIComponent(pesan)}`;
     }
